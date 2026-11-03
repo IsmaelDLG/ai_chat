@@ -159,22 +159,7 @@ También se ha añadido el release drafter para poder generar las release-notes 
 
 ---
 
-## Milestone 11 - Mover BBDD a carpeta a parte
-
-### Objetivo
-
-Actualmente el proyecto de persistencia en alembic vive en la misma carpeta que el backend. Se ha decidido mover la BBDD a una carpeta separada, con todo lo necesario para que pueda ser ejecutado a parte.
-
-### Tareas previstas
-
-- [ ] Crear carpeta nueva para la BBDD.
-- [ ] Crear entorno de desarrollo para el proyecto de persistencia.
-- [ ] Limpiar el entorno de backend de las dependencias exclusivas del entorno de persistencia.
-- [ ] Repasar Dockerfiles y compose.
-
----
-
-## Milestone 12 — Securización backend
+## Milestone 11 — Securización backend
 
 ### Objetivo
 
@@ -194,7 +179,7 @@ Antes de publicar la aplicación en internet hay que securizarla y implementar m
 
 --- 
 
-## Milestone 13 - Mejoras frontend
+## Milestone 12 - Mejoras frontend
 
 ### Objetivo
 
@@ -212,7 +197,7 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 
 ---
 
-## Milestone 14 — Azure
+## Milestone 13 — Azure
 
 ### Objetivo
 
@@ -240,29 +225,6 @@ Dependiendo del enfoque final, se podría usar:
 ### Objetivo final
 
 Tener una versión operativa del proyecto publicada en la nube, accesible para pruebas y validación real.
-
----
-
-## Milestone 12 — Hardening y preparación para producción
-
-Una vez que el backend, frontend, LLM y despliegue estén funcionando, el siguiente salto será reforzar la calidad operativa del sistema.
-
-### Objetivos
-
-- mejorar trazabilidad y logs
-- manejar errores y fallbacks
-- revisar seguridad básica
-- definir timeouts y reintentos
-- preparar observabilidad
-
-### Tareas sugeridas
-
-- [ ] Añadir logging estructurado
-- [ ] Mejorar manejo de errores del LLM
-- [ ] Añadir timeouts y reintentos
-- [ ] Revisar configuración por entorno
-- [ ] Documentar variables de entorno y secretos
-- [ ] Añadir health checks más robustos
 
 ---
 
