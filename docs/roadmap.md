@@ -167,11 +167,11 @@ Antes de publicar la aplicación en internet hay que securizarla y implementar m
 
 ### Tareas previstas
 
-- [ ] Implementar autenticación y autorización con Github.
-- [ ] Proteger endpoints endpoints de la aplicación con la autorización.
+- [x] Implementar autenticación y autorización con Github.
+- [x] Proteger endpoints de la aplicación con la autorización.
 - [ ] Forzar HTTPS.
-- [ ] Cookies y protección CSRF.
-- [ ] Implementar CORS para mi frontend.
+- [x] Cookies y protección CSRF.
+- [x] Implementar CORS para mi frontend.
 - [ ] Implementar rate limiting.
 - [ ] Límites de uso en el chat y en el web_search.
 - [ ] Mover todos los secretos fuera del código.

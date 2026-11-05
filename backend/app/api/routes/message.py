@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 
+from app.api.auth_deps import require_authorized_user
 from app.models.message import (
     MessageCreateDTO,
     MessageCreateFullDTO,
@@ -12,9 +13,15 @@ from app.services.message import MessageService
 from app.api.deps import get_message_service
 
 router = APIRouter(
-    prefix="/api/conversations/{conversation_id}/messages", tags=["message"]
+    prefix="/api/conversations/{conversation_id}/messages",
+    tags=["message"],
+    dependencies=[Depends(require_authorized_user)],
 )
-response_router = APIRouter(prefix="/api/messages", tags=["message"])
+response_router = APIRouter(
+    prefix="/api/messages",
+    tags=["message"],
+    dependencies=[Depends(require_authorized_user)],
+)
 
 
 @router.get("", response_model=list[MessageDTO])

@@ -118,6 +118,8 @@ Once the backend is running, you can access the interactive API docs here:
 - Swagger UI: `http://localhost:8000/docs`
 - Health check: `http://localhost:8000/health`
 
+Swagger UI and the OpenAPI schema are public so endpoint documentation is visible. Use the **Sign in with GitHub** button in Swagger to log in and return to `/docs`; logins started at `/api/auth/github/login` without a return target still redirect to the frontend. Calling protected operations from Swagger requires a valid session and returns `401` if unauthenticated or `403` if the signed-in GitHub account is not allowlisted.
+
 The application exposes conversation endpoints in the backend service and can be used to:
 
 - create a new conversation
@@ -125,6 +127,23 @@ The application exposes conversation endpoints in the backend service and can be
 - send a user message
 - receive an AI response
 - persist chat history in PostgreSQL
+
+### GitHub authentication
+
+The backend uses GitHub OAuth and an HttpOnly session cookie. Create a GitHub OAuth App and configure these values in `backend/.env`:
+
+```env
+GITHUB_CLIENT_ID=<OAuth app client ID>
+GITHUB_CLIENT_SECRET=<OAuth app client secret>
+GITHUB_CALLBACK_URL=http://localhost:8000/api/auth/github/callback
+GITHUB_AUTHORIZED_USER_ID=<your GitHub numeric user ID>
+```
+
+Set the callback URL in the GitHub OAuth App to the exact same URL. With GitHub CLI installed and authenticated as your account, get the numeric ID with `gh api user --jq .id`; usernames are not used for authorization. Do not commit the client secret.
+
+Start login by navigating to `http://localhost:8000/api/auth/github/login`. After GitHub redirects back, the backend creates a database-backed session and redirects to the configured frontend URL. `GET /api/auth/session` reports the signed-in GitHub identity and whether it is allowlisted. `POST /api/auth/logout` revokes the current session.
+
+All conversation and message endpoints require a valid session and return `403` for authenticated GitHub users other than the configured ID. `GET /health` remains public. OAuth login initiation and callback are the only unauthenticated bootstrap routes. Unsafe cookie-authenticated requests must originate from a configured frontend origin; same-origin requests from Swagger use the configured OAuth callback origin. Production deployments must use HTTPS and set `AUTH_COOKIE_SECURE=true`.
 
 ### Frontend
 
