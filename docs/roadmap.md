@@ -172,7 +172,7 @@ Antes de publicar la aplicación en internet hay que securizarla y implementar m
 - [x] Añadir soporte para cabeceras de proxy de confianza (`--proxy-headers` y `FORWARDED_ALLOW_IPS`).
 - [x] Cookies y protección CSRF.
 - [x] Implementar CORS para mi frontend.
-- [ ] Mover todos los secretos fuera del código.
+- [X] Mover todos los secretos fuera del código.
 - [ ] Añadir logs sin información sensible.
 
 --- 
