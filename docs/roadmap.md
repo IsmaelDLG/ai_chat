@@ -173,7 +173,7 @@ Antes de publicar la aplicación en internet hay que securizarla y implementar m
 - [x] Cookies y protección CSRF.
 - [x] Implementar CORS para mi frontend.
 - [X] Mover todos los secretos fuera del código.
-- [ ] Añadir logs sin información sensible.
+- [ ] Añadir logs sin información sensible ([guía y checklist](backend-logging.md)).
 
 --- 
 
