@@ -95,6 +95,20 @@ This starts:
 
 The backend waits for PostgreSQL to become healthy and then runs migrations before starting the API.
 
+For a production environment behind an HTTPS-terminating Azure ingress, configure the HTTPS
+`GITHUB_CALLBACK_URL`, `FRONTEND_URL`, and `CORS_ORIGINS` in `backend/.env`, and set
+`FORWARDED_ALLOW_IPS` to the trusted proxy IPs. Then apply the production Compose override:
+
+```powershell
+docker compose --env-file backend/.env -f compose.yaml -f compose.production.yaml up --build
+```
+
+The override sets `ENVIRONMENT=production` and `AUTH_COOKIE_SECURE=true`. Configure HTTPS-only
+and the TLS certificate at Azure; Compose does not terminate HTTPS. This override also leaves the
+frontend on Vite's development server, so it is for a backend-behind-Azure-ingress setup, not a
+standalone production frontend stack. See the [Azure deployment context](docs/azure-deployment-context.md)
+for current blockers and the security checklist.
+
 ### 4. Stop the application
 
 ```powershell

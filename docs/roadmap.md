@@ -169,11 +169,9 @@ Antes de publicar la aplicación en internet hay que securizarla y implementar m
 
 - [x] Implementar autenticación y autorización con Github.
 - [x] Proteger endpoints de la aplicación con la autorización.
-- [ ] Forzar HTTPS.
+- [x] Añadir soporte para cabeceras de proxy de confianza (`--proxy-headers` y `FORWARDED_ALLOW_IPS`).
 - [x] Cookies y protección CSRF.
 - [x] Implementar CORS para mi frontend.
-- [ ] Implementar rate limiting.
-- [ ] Límites de uso en el chat y en el web_search.
 - [ ] Mover todos los secretos fuera del código.
 - [ ] Añadir logs sin información sensible.
 
@@ -191,6 +189,7 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 - [ ] Renderizado de markdown de los mensajes
 - [ ] Corregir funcionalidad de generar titulo
 - [ ] HTTPS, cookies, CORS y CSRF
+- [ ] Sustituir URLs `localhost` de API/SSE por configuración de producción y enviar credenciales en streaming.
 - [ ] Eliminar secretos y quitar persistencia del navegador si hay.
 - [ ] CSP, auditoria de dependencias
 - [ ] Configuración de producción
@@ -207,9 +206,14 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 
 - [ ] Crear resource group
 - [ ] Elegir servicio de ejecución para la aplicación
+- [ ] Forzar HTTPS en Azure y configurar TLS/certificado en el servicio de entrada.
+- [ ] Configurar variables de producción: URLs HTTPS y `AUTH_COOKIE_SECURE=true`.
+- [ ] Configurar y verificar las IPs de proxy de confianza (`FORWARDED_ALLOW_IPS`) para el servicio Azure elegido.
 - [ ] Desplegar backend en Azure
 - [ ] Configurar variables y secretos
 - [ ] Configurar base de datos gestionada
+- [ ] Configurar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
+- [ ] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
 - [ ] Configurar logs y monitorización
 - [ ] Comprobar disponibilidad de la aplicación desplegada
 - [ ] Conectar CI/CD con Azure
@@ -244,3 +248,17 @@ El MVP del proyecto se considerará completo cuando:
 - [x] Docker Compose preparado
 - [x] CI/CD básico activo
 - [ ] Aplicación desplegada en Azure
+
+---
+
+## Milestone 14 — Límites de uso y protección contra abuso
+
+### Objetivo
+
+Preparar la aplicación antes de abrirla a más usuarios o al público. Este milestone no
+bloquea un despliegue personal protegido por la allowlist.
+
+### Tareas previstas
+
+- [ ] Implementar rate limiting para proteger la API y sus endpoints públicos.
+- [ ] Definir e implementar límites de uso para el chat/LLM y el web_search.
