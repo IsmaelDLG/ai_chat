@@ -97,6 +97,29 @@ def test_github_login_redirect_sets_one_time_state_cookie(auth_app):
     assert settings.secure_cookies is False
 
 
+def test_auth_cookies_are_secure_when_enabled(auth_app):
+    client, settings, _, _ = auth_app
+    settings.auth_cookie_secure = True
+
+    login_response = client.get("/api/auth/github/login")
+
+    oauth_cookies = login_response.headers.get_list("set-cookie")
+    assert len(oauth_cookies) == 2
+    assert all("secure" in cookie.lower() for cookie in oauth_cookies)
+
+    client.cookies.set(OAUTH_STATE_COOKIE, "expected-state", path="/api/auth/github")
+    client.cookies.set(OAUTH_RETURN_COOKIE, "frontend", path="/api/auth/github")
+    callback_response = client.get(
+        "/api/auth/github/callback?code=auth-code&state=expected-state"
+    )
+    session_cookie = next(
+        cookie
+        for cookie in callback_response.headers.get_list("set-cookie")
+        if "ai_chat_session=" in cookie
+    )
+    assert "secure" in session_cookie.lower()
+
+
 def test_github_login_can_request_return_to_swagger(auth_app):
     client, _, _, _ = auth_app
 
