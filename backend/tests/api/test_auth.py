@@ -94,6 +94,7 @@ def test_github_login_redirect_sets_one_time_state_cookie(auth_app):
     assert f"{OAUTH_STATE_COOKIE}=" in state_cookie
     assert "httponly" in state_cookie.lower()
     assert "samesite=lax" in state_cookie.lower()
+    assert "path=/;" in state_cookie.lower()
     assert settings.secure_cookies is False
 
 
@@ -107,8 +108,8 @@ def test_auth_cookies_are_secure_when_enabled(auth_app):
     assert len(oauth_cookies) == 2
     assert all("secure" in cookie.lower() for cookie in oauth_cookies)
 
-    client.cookies.set(OAUTH_STATE_COOKIE, "expected-state", path="/api/auth/github")
-    client.cookies.set(OAUTH_RETURN_COOKIE, "frontend", path="/api/auth/github")
+    client.cookies.set(OAUTH_STATE_COOKIE, "expected-state", path="/")
+    client.cookies.set(OAUTH_RETURN_COOKIE, "frontend", path="/")
     callback_response = client.get(
         "/api/auth/github/callback?code=auth-code&state=expected-state"
     )
@@ -143,8 +144,8 @@ def test_github_callback_validates_state_creates_session_and_redirects(
     auth_app, return_to, expected_redirect
 ):
     client, settings, service, github_client = auth_app
-    client.cookies.set(OAUTH_STATE_COOKIE, "expected-state", path="/api/auth/github")
-    client.cookies.set(OAUTH_RETURN_COOKIE, return_to, path="/api/auth/github")
+    client.cookies.set(OAUTH_STATE_COOKIE, "expected-state", path="/")
+    client.cookies.set(OAUTH_RETURN_COOKIE, return_to, path="/")
 
     response = client.get(
         "/api/auth/github/callback?code=auth-code&state=expected-state"
