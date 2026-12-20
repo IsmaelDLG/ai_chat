@@ -159,7 +159,7 @@ También se ha añadido el release drafter para poder generar las release-notes 
 
 ---
 
-## Milestone 11 — Securización backend
+## Milestone 11 — Securización backend (completado)
 
 ### Objetivo
 
@@ -173,7 +173,7 @@ Antes de publicar la aplicación en internet hay que securizarla y implementar m
 - [x] Cookies y protección CSRF.
 - [x] Implementar CORS para mi frontend.
 - [X] Mover todos los secretos fuera del código.
-- [ ] Añadir logs sin información sensible ([guía y checklist](backend-logging.md)).
+- [x] Añadir logs sin información sensible ([guía y checklist](backend-logging.md)).
 
 --- 
 
@@ -214,7 +214,8 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 - [ ] Configurar base de datos gestionada
 - [ ] Configurar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
 - [ ] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
-- [ ] Configurar logs y monitorización
+- [ ] Configurar Azure Monitor/Application Insights: recolección de logs, retención,
+  RBAC y alertas operativas
 - [ ] Comprobar disponibilidad de la aplicación desplegada
 - [ ] Conectar CI/CD con Azure
 

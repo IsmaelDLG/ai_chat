@@ -56,18 +56,25 @@ authentication failures, dependency failures, and unexpected LLM/search usage.
 
 ## Completion checklist
 
-Keep the roadmap's “Añadir logs sin información sensible” task unchecked until the
-relevant implementation and verification items are complete:
+The backend implementation and privacy checks are complete. The roadmap's “Añadir logs
+sin información sensible” task is complete; Azure collection and operational controls
+remain deployment work tracked under Milestone 13:
 
-- [ ] Configure structured JSON application logs to stdout/stderr with environment,
+- [x] Configure structured JSON application logs to stdout/stderr with environment,
   version, event name, and request/correlation ID.
-- [ ] Disable or replace Uvicorn access logging so query strings and headers are never
+- [x] Disable or replace Uvicorn access logging so query strings and headers are never
   recorded; verify OAuth callback `code` and `state` do not appear in logs.
-- [ ] Disable SQLAlchemy `echo` in production and verify SQL parameters are not logged.
-- [ ] Log authentication/security outcomes and unexpected exceptions using safe
+- [x] Disable SQLAlchemy `echo` in production and verify SQL parameters are not logged.
+- [x] Log authentication/security outcomes and unexpected exceptions using safe
   categories and correlation IDs, without tokens, cookies, or message content.
-- [ ] Add focused tests or checks that exercise OAuth, authentication failures, and
+- [x] Add focused tests or checks that exercise OAuth, authentication failures, and
   unexpected errors, then inspect output for sensitive values.
-- [ ] Configure Azure log collection, retention, RBAC, and operational alerts.
+- [ ] Configure Azure log collection, retention, RBAC, and operational alerts
+  ([Milestone 13](roadmap.md)).
+
+Request logs use matched route templates and omit raw URLs, headers, and request or
+response bodies. Set `APP_VERSION` and `LOG_LEVEL` to override the emitted release
+version and logging threshold. The container starts Uvicorn with access logging
+disabled, and SQLAlchemy echo is off in all environments.
 
 The corresponding task is tracked in [Milestone 11](roadmap.md).

@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+import logging
 import secrets
 from typing import Literal
 from urllib.parse import urlencode
@@ -17,6 +18,7 @@ from app.dataaccess.models.auth_session import AuthSession
 from app.services.auth import AuthService
 
 router = APIRouter(prefix="/api/auth", tags=["authentication"])
+logger = logging.getLogger("app.security")
 
 OAUTH_STATE_COOKIE = "github_oauth_state"
 OAUTH_RETURN_COOKIE = "github_oauth_return_to"
@@ -32,8 +34,20 @@ async def get_github_http_client() -> AsyncIterator[httpx2.AsyncClient]:
 
 
 def callback_error_response(
-    settings: Settings, status_code: int, detail: str
+    request: Request,
+    settings: Settings,
+    status_code: int,
+    detail: str,
+    reason: str,
 ) -> JSONResponse:
+    logger.warning(
+        "oauth_callback_failed",
+        extra={
+            "event_name": "auth.oauth.failure",
+            "request_id": getattr(request.state, "request_id", None),
+            "reason": reason,
+        },
+    )
     response = JSONResponse({"detail": detail}, status_code=status_code)
     response.delete_cookie(
         OAUTH_STATE_COOKIE,
@@ -120,13 +134,19 @@ async def github_callback(
         or not secrets.compare_digest(state, expected_state)
     ):
         return callback_error_response(
-            settings, status.HTTP_400_BAD_REQUEST, "Invalid or missing OAuth state."
+            request,
+            settings,
+            status.HTTP_400_BAD_REQUEST,
+            "Invalid or missing OAuth state.",
+            "invalid_state",
         )
     if error or not code:
         return callback_error_response(
+            request,
             settings,
             status.HTTP_400_BAD_REQUEST,
             "GitHub authorization was not completed.",
+            "authorization_not_completed",
         )
 
     try:
@@ -144,13 +164,19 @@ async def github_callback(
         token_data = token_response.json()
     except httpx2.HTTPError:
         return callback_error_response(
-            settings, status.HTTP_502_BAD_GATEWAY, "GitHub token exchange failed."
+            request,
+            settings,
+            status.HTTP_502_BAD_GATEWAY,
+            "GitHub token exchange failed.",
+            "token_exchange_failed",
         )
     except ValueError:
         return callback_error_response(
+            request,
             settings,
             status.HTTP_502_BAD_GATEWAY,
             "GitHub returned an invalid token response.",
+            "invalid_token_response",
         )
 
     access_token = (
@@ -158,9 +184,11 @@ async def github_callback(
     )
     if not isinstance(access_token, str) or not access_token:
         return callback_error_response(
+            request,
             settings,
             status.HTTP_502_BAD_GATEWAY,
             "GitHub did not return an access token.",
+            "missing_access_token",
         )
 
     try:
@@ -177,13 +205,19 @@ async def github_callback(
         user_data = user_response.json()
     except httpx2.HTTPError:
         return callback_error_response(
-            settings, status.HTTP_502_BAD_GATEWAY, "GitHub profile lookup failed."
+            request,
+            settings,
+            status.HTTP_502_BAD_GATEWAY,
+            "GitHub profile lookup failed.",
+            "profile_lookup_failed",
         )
     except ValueError:
         return callback_error_response(
+            request,
             settings,
             status.HTTP_502_BAD_GATEWAY,
             "GitHub returned an invalid profile response.",
+            "invalid_profile_response",
         )
 
     github_user_id = user_data.get("id") if isinstance(user_data, dict) else None
@@ -195,12 +229,22 @@ async def github_callback(
         or not github_username
     ):
         return callback_error_response(
+            request,
             settings,
             status.HTTP_502_BAD_GATEWAY,
             "GitHub profile response is missing a valid user identity.",
+            "invalid_user_identity",
         )
 
     session_token = await service.create_session(github_user_id, github_username)
+    logger.info(
+        "oauth_login_succeeded",
+        extra={
+            "event_name": "auth.oauth.success",
+            "request_id": getattr(request.state, "request_id", None),
+            "reason": "authorized_login",
+        },
+    )
     redirect_url = "/docs" if return_to == "swagger" else settings.frontend_url
     response = RedirectResponse(redirect_url, status_code=status.HTTP_303_SEE_OTHER)
     response.delete_cookie(

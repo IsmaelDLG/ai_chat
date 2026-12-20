@@ -12,7 +12,7 @@ DATABASE_URL = (
 )
 
 # 1. Motor asíncrono
-engine = create_async_engine(DATABASE_URL, echo=True)
+engine = create_async_engine(DATABASE_URL, echo=False)
 
 # 2. Creador de sesiones asíncronas
 AsyncSessionLocal = async_sessionmaker(

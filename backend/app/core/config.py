@@ -8,7 +8,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "AI Chat API"
+    app_version: str = "0.1.0"
     environment: str = "development"
+    log_level: str = "INFO"
 
     llm_base_url: str = "http://127.0.0.1:11434/v1/"
     llm_api_key: str = "ollama"

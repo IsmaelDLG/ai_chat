@@ -1,3 +1,7 @@
+import logging
+import time
+import uuid
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,12 +22,46 @@ from app.api.routes.conversation import router as conversation_router
 from app.api.routes.message import response_router as message_response_router
 from app.api.routes.message import router as message_router
 from app.core.config import get_settings
+from app.core.logging import configure_logging
+
+settings = get_settings()
+configure_logging(settings)
+logger = logging.getLogger("app")
 
 app = FastAPI(
-    title="AI Chat API",
-    version="0.1.0",
+    title=settings.app_name,
+    version=settings.app_version,
     docs_url=None,
 )
+
+
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+    request_id = str(uuid.uuid4())
+    request.state.request_id = request_id
+    started_at = time.perf_counter()
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
+        return response
+    finally:
+        route = request.scope.get("route")
+        route_template = getattr(route, "path", "/unmatched")
+        logger.log(
+            logging.WARNING if status_code >= 500 else logging.INFO,
+            "http_request_completed",
+            extra={
+                "event_name": "http.request.completed",
+                "request_id": request_id,
+                "route": route_template,
+                "method": request.method,
+                "status_code": status_code,
+                "duration_ms": round((time.perf_counter() - started_at) * 1000, 3),
+            },
+        )
 
 
 @app.exception_handler(ConversationNotFoundError)
@@ -73,13 +111,21 @@ async def llm_not_available_handler(request: Request, exc: LLMNotAvailableError)
 # Generic catch-all handler for any unhandled exceptions
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
+    request_id = getattr(request.state, "request_id", None)
+    logger.error(
+        "unexpected_exception",
+        extra={
+            "event_name": "exception.unexpected",
+            "request_id": request_id,
+        },
+        exc_info=(type(exc), exc, exc.__traceback__),
+    )
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"detail": "An unexpected server error occurred."},
+        headers={"X-Request-ID": request_id} if request_id else None,
     )
 
-
-settings = get_settings()
 
 app.add_middleware(
     CORSMiddleware,
