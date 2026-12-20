@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
+from app.api.auth_deps import require_authorized_user
 from app.api.deps import get_message_service
 from app.core.exceptions import MessageNotFoundError
 from app.main import app
@@ -21,6 +22,11 @@ def client(message_service, monkeypatch):
         app.dependency_overrides,
         get_message_service,
         lambda: message_service,
+    )
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        require_authorized_user,
+        lambda: None,
     )
     return TestClient(app)
 

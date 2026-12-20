@@ -159,22 +159,7 @@ También se ha añadido el release drafter para poder generar las release-notes 
 
 ---
 
-## Milestone 11 - Mover BBDD a carpeta a parte
-
-### Objetivo
-
-Actualmente el proyecto de persistencia en alembic vive en la misma carpeta que el backend. Se ha decidido mover la BBDD a una carpeta separada, con todo lo necesario para que pueda ser ejecutado a parte.
-
-### Tareas previstas
-
-- [ ] Crear carpeta nueva para la BBDD.
-- [ ] Crear entorno de desarrollo para el proyecto de persistencia.
-- [ ] Limpiar el entorno de backend de las dependencias exclusivas del entorno de persistencia.
-- [ ] Repasar Dockerfiles y compose.
-
----
-
-## Milestone 12 — Securización backend
+## Milestone 11 — Securización backend (completado)
 
 ### Objetivo
 
@@ -182,19 +167,17 @@ Antes de publicar la aplicación en internet hay que securizarla y implementar m
 
 ### Tareas previstas
 
-- [ ] Implementar autenticación y autorización con Github.
-- [ ] Proteger endpoints endpoints de la aplicación con la autorización.
-- [ ] Forzar HTTPS.
-- [ ] Cookies y protección CSRF.
-- [ ] Implementar CORS para mi frontend.
-- [ ] Implementar rate limiting.
-- [ ] Límites de uso en el chat y en el web_search.
-- [ ] Mover todos los secretos fuera del código.
-- [ ] Añadir logs sin información sensible.
+- [x] Implementar autenticación y autorización con Github.
+- [x] Proteger endpoints de la aplicación con la autorización.
+- [x] Añadir soporte para cabeceras de proxy de confianza (`--proxy-headers` y `FORWARDED_ALLOW_IPS`).
+- [x] Cookies y protección CSRF.
+- [x] Implementar CORS para mi frontend.
+- [X] Mover todos los secretos fuera del código.
+- [x] Añadir logs sin información sensible ([guía y checklist](backend-logging.md)).
 
 --- 
 
-## Milestone 13 - Mejoras frontend
+## Milestone 12 - Mejoras frontend
 
 ### Objetivo
 
@@ -206,13 +189,14 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 - [ ] Renderizado de markdown de los mensajes
 - [ ] Corregir funcionalidad de generar titulo
 - [ ] HTTPS, cookies, CORS y CSRF
+- [ ] Sustituir URLs `localhost` de API/SSE por configuración de producción y enviar credenciales en streaming.
 - [ ] Eliminar secretos y quitar persistencia del navegador si hay.
 - [ ] CSP, auditoria de dependencias
 - [ ] Configuración de producción
 
 ---
 
-## Milestone 14 — Azure
+## Milestone 13 — Azure
 
 ### Objetivo
 
@@ -222,10 +206,16 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 
 - [ ] Crear resource group
 - [ ] Elegir servicio de ejecución para la aplicación
+- [ ] Forzar HTTPS en Azure y configurar TLS/certificado en el servicio de entrada.
+- [ ] Configurar variables de producción: URLs HTTPS y `AUTH_COOKIE_SECURE=true`.
+- [ ] Configurar y verificar las IPs de proxy de confianza (`FORWARDED_ALLOW_IPS`) para el servicio Azure elegido.
 - [ ] Desplegar backend en Azure
 - [ ] Configurar variables y secretos
 - [ ] Configurar base de datos gestionada
-- [ ] Configurar logs y monitorización
+- [ ] Configurar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
+- [ ] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
+- [ ] Configurar Azure Monitor/Application Insights: recolección de logs, retención,
+  RBAC y alertas operativas
 - [ ] Comprobar disponibilidad de la aplicación desplegada
 - [ ] Conectar CI/CD con Azure
 
@@ -240,29 +230,6 @@ Dependiendo del enfoque final, se podría usar:
 ### Objetivo final
 
 Tener una versión operativa del proyecto publicada en la nube, accesible para pruebas y validación real.
-
----
-
-## Milestone 12 — Hardening y preparación para producción
-
-Una vez que el backend, frontend, LLM y despliegue estén funcionando, el siguiente salto será reforzar la calidad operativa del sistema.
-
-### Objetivos
-
-- mejorar trazabilidad y logs
-- manejar errores y fallbacks
-- revisar seguridad básica
-- definir timeouts y reintentos
-- preparar observabilidad
-
-### Tareas sugeridas
-
-- [ ] Añadir logging estructurado
-- [ ] Mejorar manejo de errores del LLM
-- [ ] Añadir timeouts y reintentos
-- [ ] Revisar configuración por entorno
-- [ ] Documentar variables de entorno y secretos
-- [ ] Añadir health checks más robustos
 
 ---
 
@@ -282,3 +249,17 @@ El MVP del proyecto se considerará completo cuando:
 - [x] Docker Compose preparado
 - [x] CI/CD básico activo
 - [ ] Aplicación desplegada en Azure
+
+---
+
+## Milestone 14 — Límites de uso y protección contra abuso
+
+### Objetivo
+
+Preparar la aplicación antes de abrirla a más usuarios o al público. Este milestone no
+bloquea un despliegue personal protegido por la allowlist.
+
+### Tareas previstas
+
+- [ ] Implementar rate limiting para proteger la API y sus endpoints públicos.
+- [ ] Definir e implementar límites de uso para el chat/LLM y el web_search.

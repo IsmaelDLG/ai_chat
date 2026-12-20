@@ -1,10 +1,15 @@
 from fastapi import APIRouter, Depends, Response
 
+from app.api.auth_deps import require_authorized_user
 from app.models.conversation import ConversationCreateDTO, ConversationDTO
 from app.services.conversation import ConversationService
 from app.api.deps import get_conversation_service
 
-router = APIRouter(prefix="/api/conversations", tags=["conversation"])
+router = APIRouter(
+    prefix="/api/conversations",
+    tags=["conversation"],
+    dependencies=[Depends(require_authorized_user)],
+)
 
 
 @router.post("", response_model=ConversationDTO)

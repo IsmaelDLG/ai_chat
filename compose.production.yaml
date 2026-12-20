@@ -1,0 +1,9 @@
+services:
+  backend:
+    environment:
+      ENVIRONMENT: production
+      AUTH_COOKIE_SECURE: "true"
+      GITHUB_CALLBACK_URL: ${GITHUB_CALLBACK_URL:?Set GITHUB_CALLBACK_URL to the HTTPS OAuth callback URL}
+      FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL to the HTTPS frontend URL}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS to the HTTPS frontend origin}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:?Set FORWARDED_ALLOW_IPS to trusted proxy IPs}
