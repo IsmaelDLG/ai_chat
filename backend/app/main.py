@@ -141,6 +141,10 @@ async def swagger_docs() -> HTMLResponse:
     swagger_response = get_swagger_ui_html(
         openapi_url=app.openapi_url or "/openapi.json",
         title=f"{app.title} - Swagger UI",
+        swagger_ui_parameters={
+            "withCredentials": True,
+            "persistAuthorization": True,
+        },
     )
     content = swagger_response.body.decode("utf-8")
     login_button = (

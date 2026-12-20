@@ -94,7 +94,7 @@ def test_oauth_callback_logs_safe_failure_reason(monkeypatch, caplog):
     assert response.status_code == 400
     events = _formatted_events(caplog.records)
     failure = next(event for event in events if event["event"] == "auth.oauth.failure")
-    assert failure["reason"] == "invalid_state"
+    assert failure["reason"] == "state_mismatch"
     completion = next(
         event for event in events if event["event"] == "http.request.completed"
     )

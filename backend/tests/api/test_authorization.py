@@ -64,6 +64,8 @@ def test_swagger_and_openapi_are_public_but_business_routes_are_not():
 
     assert docs_response.status_code == 200
     assert "/openapi.json" in docs_response.text
+    assert '"withCredentials": true' in docs_response.text
+    assert '"persistAuthorization": true' in docs_response.text
     assert "Sign in with GitHub" in docs_response.text
     assert "/api/auth/github/login?return_to=swagger" in docs_response.text
     assert schema_response.status_code == 200

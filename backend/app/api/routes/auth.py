@@ -51,14 +51,14 @@ def callback_error_response(
     response = JSONResponse({"detail": detail}, status_code=status_code)
     response.delete_cookie(
         OAUTH_STATE_COOKIE,
-        path="/api/auth/github",
+        path="/",
         secure=settings.secure_cookies,
         httponly=True,
         samesite="lax",
     )
     response.delete_cookie(
         OAUTH_RETURN_COOKIE,
-        path="/api/auth/github",
+        path="/",
         secure=settings.secure_cookies,
         httponly=True,
         samesite="lax",
@@ -100,7 +100,7 @@ async def github_login(
         httponly=True,
         secure=settings.secure_cookies,
         samesite="lax",
-        path="/api/auth/github",
+        path="/",
     )
     response.set_cookie(
         OAUTH_RETURN_COOKIE,
@@ -109,8 +109,9 @@ async def github_login(
         httponly=True,
         secure=settings.secure_cookies,
         samesite="lax",
-        path="/api/auth/github",
+        path="/",
     )
+    response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -128,17 +129,29 @@ async def github_callback(
     expected_state = request.cookies.get(OAUTH_STATE_COOKIE)
     return_to = request.cookies.get(OAUTH_RETURN_COOKIE)
 
-    if (
-        not state
-        or not expected_state
-        or not secrets.compare_digest(state, expected_state)
-    ):
+    if not state:
         return callback_error_response(
             request,
             settings,
             status.HTTP_400_BAD_REQUEST,
             "Invalid or missing OAuth state.",
-            "invalid_state",
+            "missing_state_parameter",
+        )
+    if not expected_state:
+        return callback_error_response(
+            request,
+            settings,
+            status.HTTP_400_BAD_REQUEST,
+            "Invalid or missing OAuth state.",
+            "missing_state_cookie",
+        )
+    if not secrets.compare_digest(state, expected_state):
+        return callback_error_response(
+            request,
+            settings,
+            status.HTTP_400_BAD_REQUEST,
+            "Invalid or missing OAuth state.",
+            "state_mismatch",
         )
     if error or not code:
         return callback_error_response(
@@ -249,14 +262,14 @@ async def github_callback(
     response = RedirectResponse(redirect_url, status_code=status.HTTP_303_SEE_OTHER)
     response.delete_cookie(
         OAUTH_STATE_COOKIE,
-        path="/api/auth/github",
+        path="/",
         secure=settings.secure_cookies,
         httponly=True,
         samesite="lax",
     )
     response.delete_cookie(
         OAUTH_RETURN_COOKIE,
-        path="/api/auth/github",
+        path="/",
         secure=settings.secure_cookies,
         httponly=True,
         samesite="lax",
