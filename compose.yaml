@@ -51,6 +51,9 @@ services:
   frontend:
     build:
       context: ./frontend
+    environment:
+      # El proxy /api de Vite apunta al servicio backend dentro de la red de Compose
+      VITE_PROXY_TARGET: http://backend:8000
     ports:
       - "5173:5173"
     depends_on:
