@@ -187,7 +187,7 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 
 - [x] Añadir login, logout y gestión de sesión
 - [ ] Renderizado de markdown de los mensajes
-- [ ] Corregir funcionalidad de generar titulo
+- [x] Corregir funcionalidad de generar titulo
 - [ ] HTTPS, cookies, CORS y CSRF
 - [x] Sustituir URLs `localhost` de API/SSE por configuración de producción y enviar credenciales en streaming.
 - [ ] Eliminar secretos y quitar persistencia del navegador si hay.

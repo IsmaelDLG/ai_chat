@@ -12,10 +12,13 @@ interface ConversationStore {
   getAll: () => Promise<void>;
   add: (title: string) => Promise<void>;
   set: (conversationId: number | void) => void;
-  generateTitle: () => void;
+  generateTitle: (conversationId: number) => Promise<void>;
 }
 
-const useStore = create<ConversationStore>((set, get) => ({
+// IDs de conversaciones cuyo título ya se ha pedido en esta sesión del navegador
+const titleRequested = new Set<number>();
+
+const useStore = create<ConversationStore>((set) => ({
   current: null,
   conversations: [],
   getAll: async () => {
@@ -48,19 +51,24 @@ const useStore = create<ConversationStore>((set, get) => ({
         state.conversations.find(({ id }) => id === conversationId) ?? null,
     }));
   },
-  generateTitle: async () => {
-    const currentConv = get().current;
-    if (!currentConv?.id) return;
+  generateTitle: async (conversationId: number) => {
+    // Un solo intento por conversación: evita peticiones duplicadas mientras
+    // hay una en curso y bucles de reintentos si el backend falla.
+    if (titleRequested.has(conversationId)) return;
+    titleRequested.add(conversationId);
 
-    const newConversation = (await generateTitle(currentConv.id)) ?? null;
-    if (newConversation?.id)
-      set((state) => ({
-        current: newConversation,
-        conversations: [
-          newConversation,
-          ...state.conversations.filter((c) => c.id !== newConversation.id),
-        ],
-      }));
+    const updated = await generateTitle(conversationId);
+    if (!updated) return;
+
+    set((state) => ({
+      // Solo se actualiza la conversación abierta si sigue siendo la misma
+      // (el usuario puede haber cambiado de conversación mientras tanto).
+      current: state.current?.id === updated.id ? updated : state.current,
+      conversations: [
+        updated,
+        ...state.conversations.filter((c) => c.id !== updated.id),
+      ],
+    }));
   },
 }));
 

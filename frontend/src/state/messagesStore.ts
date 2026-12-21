@@ -22,38 +22,45 @@ const useStore = create<MessageStore>((set) => ({
   },
   send: async (conversationId: number, content: string) => {
     set(() => ({ loading: true }));
-    let newMessage: Message;
+    // finally: el indicador de carga se desactiva aunque algo falle
     try {
-      newMessage = await saveMessage(conversationId, content);
-    } catch (error) {
-      console.error("Error al guardar el mensaje:", error);
-      return;
-    }
+      let newMessage: Message;
+      try {
+        newMessage = await saveMessage(conversationId, content);
+      } catch (error) {
+        console.error("Error al guardar el mensaje:", error);
+        return;
+      }
 
-    set((state) => ({
-      messages: [...state.messages, newMessage],
-    }));
+      set((state) => ({
+        messages: [...state.messages, newMessage],
+      }));
 
-    if (newMessage.id === null) {
-      console.error("The saved message response did not include a message ID.");
-      return;
-    }
+      if (newMessage.id === null) {
+        console.error("The saved message response did not include a message ID.");
+        return;
+      }
 
-    try {
-      await streamMessageResponse(newMessage.id, (chunk) =>
-        set((state) => {
-          const newMessages = state.messages.filter(msg => !!msg.id);
-          return {
-            messages: [...newMessages, chunk],
-          };
-        }),
-      );
-    } catch (error) {
-      console.error("Error al generar la respuesta:", error);
+      try {
+        await streamMessageResponse(newMessage.id, (chunk) =>
+          set((state) => {
+            const newMessages = state.messages.filter(msg => !!msg.id);
+            return {
+              messages: [...newMessages, chunk],
+            };
+          }),
+        );
+      } catch (error) {
+        console.error("Error al generar la respuesta:", error);
+      }
+    } finally {
+      set(() => ({ loading: false }));
     }
-    set(() => ({ loading: false }));
   },
   getByConversationId: async (conversationId: number) => {
+    // Se vacía antes de cargar para no mostrar (ni usar) los mensajes de la
+    // conversación anterior mientras llega la respuesta.
+    set(() => ({ messages: [] }));
     const messages = await getMessages(conversationId);
     if (messages)
       set(() => ({
