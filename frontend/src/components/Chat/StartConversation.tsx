@@ -1,3 +1,5 @@
+import { MessageSquarePlus } from "lucide-react";
+
 interface StartConversationProps {
   onSubmit: () => void;
 }
@@ -10,13 +12,14 @@ const StartConversation: React.FC<StartConversationProps> = ({ onSubmit }) => {
   return (
     <form
       onSubmit={handleOnSubmit}
-      className="flex flex-grow justify-center items-center flex-col"
+      className="flex flex-grow flex-col items-center justify-center gap-4 p-5 text-center"
     >
-      <button
-        type="submit"
-        className="w-9/10 p-4 text-gray-900 font-bold text-2xl border-2 border-blue-900 rounded-md hover:bg-blue-500 hover:text-white focus:outline"
-      >
-        Start conversation
+      <h1 className="text-2xl font-semibold">¿En qué puedo ayudarte?</h1>
+      <p className="text-muted">
+        Elige una conversación de la lista o empieza una nueva.
+      </p>
+      <button type="submit" className="btn-primary">
+        <MessageSquarePlus className="size-5" /> Nueva conversación
       </button>
     </form>
   );

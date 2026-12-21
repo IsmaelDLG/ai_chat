@@ -1,1 +1,53 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+  Tokens de diseño de la aplicación.
+  Cambiando estos valores se cambia el estilo de toda la interfaz.
+  Tailwind genera utilidades a partir de ellos: bg-primary, text-muted,
+  border-border, bg-surface-muted, etc.
+*/
+@theme {
+  /* Colores */
+  --color-primary: var(--color-indigo-600);
+  --color-primary-hover: var(--color-indigo-500);
+  --color-primary-soft: var(--color-indigo-50);
+  --color-primary-contrast: var(--color-white);
+
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-zinc-50);
+  --color-surface-hover: var(--color-zinc-100);
+  --color-border: var(--color-zinc-200);
+
+  --color-foreground: var(--color-zinc-900);
+  --color-muted: var(--color-zinc-500);
+  --color-danger: var(--color-red-600);
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-foreground antialiased;
+  }
+}
+
+/* Componentes reutilizables: misma forma y comportamiento en toda la app */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2
+      font-medium text-primary-contrast transition-colors hover:bg-primary-hover
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-icon {
+    @apply inline-flex items-center justify-center rounded-lg p-2 text-muted
+      transition-colors hover:bg-surface-hover hover:text-foreground
+      focus-visible:outline-2 focus-visible:outline-primary;
+  }
+
+  .input {
+    @apply rounded-lg border border-border bg-surface px-3 py-2 text-foreground
+      placeholder:text-muted focus:border-primary focus:outline-none
+      focus:ring-2 focus:ring-primary/20 disabled:opacity-50;
+  }
+}

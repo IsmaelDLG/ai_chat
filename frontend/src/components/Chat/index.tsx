@@ -58,7 +58,7 @@ function Chat() {
 
 
   return (
-    <main className="flex flex-col min-w-0 w-full ">
+    <main className="flex min-w-0 flex-1 flex-col">
       {conversation?.id && <>
       <ChatHeader
         conversation={conversation}

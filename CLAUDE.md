@@ -81,3 +81,4 @@ Structured JSON logs to stdout (`app/core/logging.py`); a middleware in `main.py
 
 - `src/api/` holds axios calls (`client.ts`, base URL from `src/config.ts`: `VITE_API_BASE_URL`, default `/api`, proxied to the backend by Vite in dev via `VITE_PROXY_TARGET`; `withCredentials: true`; 401/403 trigger a session re-check in `state/authStore.ts`) plus adapters converting snake_case API responses into camelCase types in `src/types/`.
 - State lives in Zustand stores in `src/state/` (`conversationsStore`, `messagesStore`); components under `src/components/{Chat,Sidebar}` read from those stores.
+- Styling: Tailwind v4 design tokens in `src/index.css` (`@theme`: `primary`, `surface`, `surface-muted`, `border`, `foreground`, `muted`, ...) plus shared classes `btn-primary`, `btn-icon`, `input`. Use these instead of raw palette colors (`gray-*`, `blue-*`). Assistant messages render markdown via `react-markdown` + `remark-gfm` inside `prose`; never enable raw HTML.

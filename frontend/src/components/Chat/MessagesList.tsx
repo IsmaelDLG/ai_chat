@@ -48,7 +48,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
   return (
     <div
       id="messagesListContainer"
-      className="w-9/10 mx-auto flex flex-grow min-h-0"
+      className="mx-auto flex min-h-0 w-full max-w-3xl flex-grow"
     >
       <div
         id="messagesList"
@@ -59,7 +59,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
         {/* Gradient superior */}
         <div className="sticky top-0 z-10 h-0 pointer-events-none">
           {showTopGradient && (
-            <div className="absolute top-0 left-0 right-0 h-12 bg-gradient-to-b from-white to-transparent" />
+            <div className="absolute top-0 left-0 right-0 h-12 bg-linear-to-b from-surface to-transparent" />
           )}
         </div>
 
@@ -78,7 +78,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
         {/* Gradient inferior */}
         <div className="sticky bottom-0 z-10 h-0 pointer-events-none">
           {showBottomGradient && (
-            <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-white to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-12 bg-linear-to-t from-surface to-transparent" />
           )}
         </div>
       </div>

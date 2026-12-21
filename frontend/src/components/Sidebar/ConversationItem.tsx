@@ -2,15 +2,26 @@ import type { Conversation } from "../../types"
 
 interface ConversationItemProps {
     conversation: Conversation,
+    isActive: boolean,
     onSelect: (id: number) => void
 }
 
-export const ConversationItem: React.FC<ConversationItemProps> = ({ conversation, onSelect }) => {
+export const ConversationItem: React.FC<ConversationItemProps> = ({ conversation, isActive, onSelect }) => {
     const { id, title } = conversation
 
     return (
-        <li className="flex flex-col px-4 py-2 hover:bg-gray-100 cursor-pointer border-b border-gray-300" onClick={() => onSelect(id)}>
-            <div className="text-gray-900 text-normal">{title}</div>
+        <li>
+            <button
+                onClick={() => onSelect(id)}
+                className={`w-full truncate rounded-lg px-3 py-2 text-left transition-colors ${
+                    isActive
+                        ? "bg-primary-soft font-medium text-primary"
+                        : "hover:bg-surface-hover"
+                }`}
+            >
+                {/* Mientras no se genere el título se muestra un texto genérico */}
+                {title || <span className="italic text-muted">Nueva conversación</span>}
+            </button>
         </li>
     )
 }

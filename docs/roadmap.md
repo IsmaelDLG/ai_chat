@@ -186,13 +186,23 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 ### Tareas previstas
 
 - [x] Añadir login, logout y gestión de sesión
-- [ ] Renderizado de markdown de los mensajes
+- [x] Renderizado de markdown de los mensajes (`react-markdown` + `remark-gfm`, sin HTML crudo)
 - [x] Corregir funcionalidad de generar titulo
+- [x] Unificar estilos: tokens de diseño en `src/index.css` (colores, superficies, bordes) y clases comunes (`btn-primary`, `btn-icon`, `input`)
 - [ ] HTTPS, cookies, CORS y CSRF
 - [x] Sustituir URLs `localhost` de API/SSE por configuración de producción y enviar credenciales en streaming.
 - [ ] Eliminar secretos y quitar persistencia del navegador si hay.
-- [ ] CSP, auditoria de dependencias
+- [ ] CSP, auditoria de dependencias (`npm audit` reporta vulnerabilidades en `cross-spawn`, `brace-expansion` y `follow-redirects`)
 - [ ] Configuración de producción
+
+### Mejoras de interfaz pendientes
+
+- [ ] Resaltado de sintaxis y botón "copiar" en los bloques de código
+- [ ] Mostrar los errores al usuario (avisos en pantalla) en lugar de solo en la consola
+- [ ] Campo de mensaje que crece automáticamente con el texto
+- [ ] Diseño responsive: barra lateral plegable en móvil
+- [ ] Modo oscuro (basta con redefinir los tokens de diseño)
+- [ ] Revisión de accesibilidad: foco visible, etiquetas `aria` y contraste
 
 ---
 
