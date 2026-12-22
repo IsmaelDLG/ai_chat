@@ -1,0 +1,14 @@
+# Nunca meter secretos ni configuración local en la imagen: las variables
+# llegan al contenedor desde docker compose (env_file/environment) o desde Azure
+.env*
+
+# Entorno virtual local: las dependencias se instalan dentro de la imagen
+venv
+.venv
+
+# Cachés de Python y de pytest
+__pycache__
+*.py[cod]
+.pytest_cache
+
+*.log

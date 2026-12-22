@@ -1,6 +1,7 @@
 import type { Message, MessageResponse } from "../types";
 import { API_BASE_URL } from "../config";
 import { api, notifyAuthError } from "./client";
+import { reportError } from "../state/toastStore";
 
 type StreamMessageResponse = Omit<MessageResponse, "id"> & { id: number | null };
 
@@ -47,7 +48,10 @@ export const streamMessageResponse = async (
   );
   if (!response.ok) {
     notifyAuthError(response.status);
-    throw new Error(`Error en el stream: ${response.statusText}`);
+    // status permite distinguir después los errores de sesión (401/403)
+    throw Object.assign(new Error(`Error en el stream: ${response.statusText}`), {
+      status: response.status,
+    });
   }
 
   const reader = response.body?.getReader();
@@ -94,6 +98,6 @@ export const getMessages = async (conversationId: number): Promise<Message[] | v
         const { data } = await api.get<MessageResponse[]>(`/conversations/${conversationId}/messages`)
         return data.map(d => messageAdapter(d))
     } catch (error) {
-      console.log('Error al cargar historial:', error);
+      reportError("No se pudieron cargar los mensajes.", error);
     }
 }

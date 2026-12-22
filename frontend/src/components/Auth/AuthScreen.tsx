@@ -12,7 +12,7 @@ function AuthScreen() {
   return (
     <main className="flex h-screen flex-col items-center justify-center gap-6 bg-surface-muted p-4 text-center">
       <div className="flex items-center gap-3">
-        <MessageSquare className="size-8 text-primary" />
+        <MessageSquare className="size-8 text-accent" />
         <h1 className="text-3xl font-semibold">AI Chat</h1>
       </div>
 

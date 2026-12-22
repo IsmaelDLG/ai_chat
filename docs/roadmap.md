@@ -197,12 +197,12 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 
 ### Mejoras de interfaz pendientes
 
-- [ ] Resaltado de sintaxis y botón "copiar" en los bloques de código
-- [ ] Mostrar los errores al usuario (avisos en pantalla) en lugar de solo en la consola
-- [ ] Campo de mensaje que crece automáticamente con el texto
-- [ ] Diseño responsive: barra lateral plegable en móvil
-- [ ] Modo oscuro (basta con redefinir los tokens de diseño)
-- [ ] Revisión de accesibilidad: foco visible, etiquetas `aria` y contraste
+- [x] Resaltado de sintaxis y botón "copiar" en los bloques de código
+- [x] Mostrar los errores al usuario (avisos en pantalla) en lugar de solo en la consola
+- [x] Campo de mensaje que crece automáticamente con el texto
+- [x] Diseño responsive: barra lateral plegable en móvil
+- [x] Modo oscuro (sigue el tema del sistema; basta con redefinir los tokens de diseño)
+- [x] Revisión de accesibilidad: foco visible, etiquetas `aria` y contraste
 
 ---
 

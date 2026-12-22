@@ -3,6 +3,7 @@ import useAuthStore from '../state/authStore'
 import AuthScreen from './Auth/AuthScreen'
 import Chat from './Chat'
 import Sidebar from './Sidebar'
+import Toasts from './Toasts'
 
 function Layout() {
   const status = useAuthStore((state) => state.status)
@@ -18,9 +19,11 @@ function Layout() {
   if (status !== 'authorized') return <AuthScreen />
 
   return (
-    <div className="flex h-screen">
+    // h-dvh: alto visible real en móvil (descontando las barras del navegador)
+    <div className="flex h-dvh">
       <Sidebar />
       <Chat />
+      <Toasts />
     </div>
   )
 }
