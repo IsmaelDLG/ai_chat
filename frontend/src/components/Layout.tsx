@@ -19,7 +19,8 @@ function Layout() {
   if (status !== 'authorized') return <AuthScreen />
 
   return (
-    <div className="flex h-screen">
+    // h-dvh: alto visible real en móvil (descontando las barras del navegador)
+    <div className="flex h-dvh">
       <Sidebar />
       <Chat />
       <Toasts />

@@ -6,6 +6,7 @@ import useMessageStore from "../../state/messagesStore";
 import { useEffect } from "react";
 import ChatHeader from "./Header";
 import StartConversation from "./StartConversation";
+import MenuButton from "./MenuButton";
 
 
 function Chat() {
@@ -67,9 +68,13 @@ function Chat() {
       <MessagesList conversationId={conversation?.id} messages={messages} />
       <MessageInput handleSend={handleSendMessage} isLoading={isLoading} />
       </>}
-      {!conversation?.id && 
+      {!conversation?.id && <>
+        {/* En móvil, barra superior con el botón de menú */}
+        <div className="px-5 py-3 md:hidden">
+          <MenuButton />
+        </div>
         <StartConversation onSubmit={handleCreateConversation} />
-      }
+      </>}
     </main>
   );
 };

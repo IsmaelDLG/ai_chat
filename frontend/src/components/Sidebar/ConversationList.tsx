@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import useConversationsStore from "../../state/conversationsStore"
 import { ConversationItem } from './ConversationItem'
+import useUiStore from '../../state/uiStore'
 
 
 function ConversationList() {
@@ -13,8 +14,12 @@ function ConversationList() {
         getAllConversations()
     }, [getAllConversations])
 
+    const closeSidebar = useUiStore((state) => state.closeSidebar)
+
     const handleOnSelectConversation = (id: number) => {
         setCurrentConversation(id)
+        // En móvil se cierra el panel para ver la conversación elegida
+        closeSidebar()
     }
 
     return (
