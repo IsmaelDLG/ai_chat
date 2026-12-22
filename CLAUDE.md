@@ -12,8 +12,9 @@ Full stack (from repo root; requires `backend/.env`, see `backend/.env.example`)
 
 ```powershell
 docker compose --env-file backend/.env up --build
-# production-ish override (secure cookies, behind Azure ingress):
-docker compose --env-file backend/.env -f compose.yaml -f compose.production.yaml up --build
+# production-ish override (secure cookies, nginx on :8080); port-8080 URLs live in
+# backend/.env.production.local (git-ignored, copy of backend/.env.production.example):
+docker compose --env-file backend/.env --env-file backend/.env.production.local -f compose.yaml -f compose.production.yaml up --build
 ```
 
 The backend container runs `alembic upgrade head` before starting uvicorn.

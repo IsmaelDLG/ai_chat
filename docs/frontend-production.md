@@ -23,16 +23,16 @@ La configuración de nginx está en `frontend/nginx/default.conf.template`. Al a
 
 ## Probar en local
 
+Las URLs del puerto 8080 están en un fichero aparte que se carga después de `backend/.env` y sobrescribe sus valores. La primera vez, copiar el ejemplo (el fichero `.local` lo ignora git):
+
 ```powershell
-$env:FRONTEND_URL = "http://localhost:8080"
-$env:CORS_ORIGINS = "http://localhost:8080"
-$env:GITHUB_CALLBACK_URL = "http://localhost:8080/api/auth/github/callback"
-# Solo para pruebas locales: la IP del contenedor nginx cambia en cada arranque
-$env:FORWARDED_ALLOW_IPS = "*"
-docker compose --env-file backend/.env -f compose.yaml -f compose.production.yaml up --build
+Copy-Item backend/.env.production.example backend/.env.production.local
+docker compose --env-file backend/.env --env-file backend/.env.production.local -f compose.yaml -f compose.production.yaml up --build
 ```
 
-Abrir <http://localhost:8080>. La OAuth App de GitHub debe tener registrada esa callback URL. Los navegadores aceptan cookies `Secure` en `http://localhost`, así que el login funciona sin HTTPS.
+Abrir <http://localhost:8080>. La OAuth App de GitHub debe tener registrada esa callback URL (una OAuth App solo admite una; lo práctico es tener otra app para esta prueba y poner sus credenciales en el `.local`).
+
+> **No usar `$env:...` en la terminal para estas variables.** Docker Compose da prioridad a las variables de la terminal sobre los `--env-file`, y siguen activas mientras la terminal esté abierta: un `docker compose up` de desarrollo posterior arrancaría el backend con las URLs del 8080 (el login de GitHub no vuelve y las peticiones dan 403 por CSRF). Si ya están puestas: `Remove-Item Env:FRONTEND_URL, Env:CORS_ORIGINS, Env:GITHUB_CALLBACK_URL, Env:FORWARDED_ALLOW_IPS`. Los navegadores aceptan cookies `Secure` en `http://localhost`, así que el login funciona sin HTTPS.
 
 ## Opción A (por defecto): mismo dominio
 
