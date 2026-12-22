@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { Send, Loader } from "lucide-react";
 interface MessageInputProps {
@@ -11,6 +11,18 @@ const MessageInput: React.FC<MessageInputProps> = ({
   isLoading,
 }) => {
   const [input, setInput] = useState("");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Ajusta la altura al contenido en cada cambio (también al vaciarse tras
+  // enviar). El tope lo pone max-h-48 en CSS; a partir de ahí hay scroll.
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    // scrollHeight no incluye el borde (offsetHeight - clientHeight)
+    const border = textarea.offsetHeight - textarea.clientHeight;
+    textarea.style.height = `${textarea.scrollHeight + border}px`;
+  }, [input]);
 
   const send = () => {
     const trimmed = input.trim();
@@ -39,13 +51,14 @@ const MessageInput: React.FC<MessageInputProps> = ({
         className="mx-auto flex w-full max-w-3xl items-end gap-2 px-5"
       >
         <textarea
+          ref={textareaRef}
           rows={1}
           value={input}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Escribe tu mensaje..."
           disabled={isLoading}
-          className="input flex-1 resize-none"
+          className="input max-h-48 flex-1 resize-none overflow-y-auto"
         />
         <button
           type="submit"
