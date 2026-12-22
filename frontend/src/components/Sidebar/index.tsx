@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { LogOut, MessageSquare, RotateCcw, User, X } from "lucide-react"
 import ConversationList from "./ConversationList"
 import useConversationStore from "../../state/conversationsStore";
@@ -13,14 +13,23 @@ function Sidebar() {
     const isOpen = useUiStore((state) => state.sidebarOpen);
     const close = useUiStore((state) => state.closeSidebar);
 
-    // En móvil, Escape cierra el panel
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+    // En móvil, al abrir el panel el foco pasa a él y Escape lo cierra.
+    // Al cerrarse, el foco vuelve a donde estaba (el botón de menú).
     useEffect(() => {
         if (!isOpen) return;
+        const previousFocus = document.activeElement as HTMLElement | null;
+        closeButtonRef.current?.focus();
+
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape") close();
         };
         document.addEventListener("keydown", handleKeyDown);
-        return () => document.removeEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("keydown", handleKeyDown);
+            previousFocus?.focus();
+        };
     }, [isOpen, close]);
 
     return (
@@ -40,6 +49,7 @@ function Sidebar() {
             */}
             <aside
                 id="sidebar"
+                aria-label="Conversaciones"
                 className={`fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] shrink-0 flex-col border-r border-border bg-surface-muted transition-[translate,visibility] duration-200 md:visible md:static md:translate-x-0 ${
                     isOpen ? "visible translate-x-0" : "invisible -translate-x-full"
                 }`}
@@ -53,7 +63,7 @@ function Sidebar() {
                         <button onClick={onReload} className="btn-icon" title="Recargar" aria-label="Recargar">
                             <RotateCcw className="size-4" />
                         </button>
-                        <button onClick={close} className="btn-icon md:hidden" title="Cerrar" aria-label="Cerrar conversaciones">
+                        <button ref={closeButtonRef} onClick={close} className="btn-icon md:hidden" title="Cerrar" aria-label="Cerrar conversaciones">
                             <X className="size-4" />
                         </button>
                     </div>

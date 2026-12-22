@@ -65,7 +65,7 @@ function Chat() {
         conversation={conversation}
         onClose={handleCloseConversation}
       />
-      <MessagesList conversationId={conversation?.id} messages={messages} />
+      <MessagesList conversationId={conversation?.id} messages={messages} isLoading={isLoading} />
       <MessageInput handleSend={handleSendMessage} isLoading={isLoading} />
       </>}
       {!conversation?.id && <>

@@ -39,6 +39,8 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
             : "border border-border bg-surface-muted"
         }`}
       >
+        {/* Quién habla, solo para lectores de pantalla */}
+        <span className="sr-only">{isUser ? "Tú:" : "Asistente:"}</span>
         {isUser ? (
           <p className="whitespace-pre-wrap">{content}</p>
         ) : (
@@ -55,7 +57,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
         )}
         <span
           className={`mt-1 block text-right text-xs ${
-            isUser ? "text-primary-contrast/70" : "text-muted"
+            isUser ? "text-primary-contrast/85" : "text-muted"
           }`}
         >
           {createdAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}

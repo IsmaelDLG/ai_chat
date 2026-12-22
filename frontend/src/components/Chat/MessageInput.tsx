@@ -57,6 +57,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Escribe tu mensaje..."
+          aria-label="Mensaje"
           disabled={isLoading}
           className="input max-h-48 flex-1 resize-none overflow-y-auto"
         />
