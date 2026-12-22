@@ -5,6 +5,7 @@ import {
   saveMessage,
   streamMessageResponse,
 } from "../api/messages";
+import { reportError } from "./toastStore";
 
 interface MessageStore {
   loading: boolean;
@@ -28,7 +29,7 @@ const useStore = create<MessageStore>((set) => ({
       try {
         newMessage = await saveMessage(conversationId, content);
       } catch (error) {
-        console.error("Error al guardar el mensaje:", error);
+        reportError("No se pudo enviar el mensaje.", error);
         return;
       }
 
@@ -37,7 +38,10 @@ const useStore = create<MessageStore>((set) => ({
       }));
 
       if (newMessage.id === null) {
-        console.error("The saved message response did not include a message ID.");
+        reportError(
+          "No se pudo generar la respuesta.",
+          new Error("The saved message response did not include a message ID."),
+        );
         return;
       }
 
@@ -51,7 +55,12 @@ const useStore = create<MessageStore>((set) => ({
           }),
         );
       } catch (error) {
-        console.error("Error al generar la respuesta:", error);
+        // Se quita la respuesta a medias (sin id) para no dejarla como si fuera válida
+        set((state) => ({ messages: state.messages.filter((msg) => msg.id !== null) }));
+        reportError(
+          "No se pudo generar la respuesta. Comprueba que el modelo esté disponible e inténtalo de nuevo.",
+          error,
+        );
       }
     } finally {
       set(() => ({ loading: false }));

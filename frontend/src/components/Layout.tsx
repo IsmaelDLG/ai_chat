@@ -3,6 +3,7 @@ import useAuthStore from '../state/authStore'
 import AuthScreen from './Auth/AuthScreen'
 import Chat from './Chat'
 import Sidebar from './Sidebar'
+import Toasts from './Toasts'
 
 function Layout() {
   const status = useAuthStore((state) => state.status)
@@ -21,6 +22,7 @@ function Layout() {
     <div className="flex h-screen">
       <Sidebar />
       <Chat />
+      <Toasts />
     </div>
   )
 }

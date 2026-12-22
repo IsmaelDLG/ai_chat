@@ -4,6 +4,7 @@ import type {
   ConversationResponse,
 } from "../types";
 import { api } from "./client";
+import { reportError } from "../state/toastStore";
 
 const conversationAdapter = (response: ConversationResponse): Conversation => {
   const result: Conversation = {
@@ -20,7 +21,7 @@ export const fetchConversations = async (): Promise<Conversation[] | void> => {
     const { data } = await api.get<ConversationResponse[]>("/conversations");
     return data.map((d) => conversationAdapter(d));
   } catch (error) {
-    console.error("Error al cargar historial:", error);
+    reportError("No se pudieron cargar las conversaciones.", error);
   }
 };
 
@@ -34,7 +35,7 @@ export const createConversation = async (
     );
     return conversationAdapter(data);
   } catch (error) {
-    console.error("Error al crear conversación:", error);
+    reportError("No se pudo crear la conversación.", error);
   }
 };
 
@@ -43,7 +44,7 @@ export const generateTitle = async (conversationId: number): Promise<Conversatio
     const { data } = await api.put<ConversationResponse>(`/conversations/${conversationId}/title/generate`, {})
     return conversationAdapter(data);
   } catch (error) {
-    console.error("Error al generar título:", error);
+    reportError("No se pudo generar el título de la conversación.", error);
   }
 };
 
