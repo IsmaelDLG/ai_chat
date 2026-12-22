@@ -185,14 +185,24 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 
 ### Tareas previstas
 
-- [ ] Añadir login, logout y gestión de sesión
-- [ ] Renderizado de markdown de los mensajes
-- [ ] Corregir funcionalidad de generar titulo
-- [ ] HTTPS, cookies, CORS y CSRF
-- [ ] Sustituir URLs `localhost` de API/SSE por configuración de producción y enviar credenciales en streaming.
-- [ ] Eliminar secretos y quitar persistencia del navegador si hay.
-- [ ] CSP, auditoria de dependencias
-- [ ] Configuración de producción
+- [x] Añadir login, logout y gestión de sesión
+- [x] Renderizado de markdown de los mensajes (`react-markdown` + `remark-gfm`, sin HTML crudo)
+- [x] Corregir funcionalidad de generar titulo
+- [x] Unificar estilos: tokens de diseño en `src/index.css` (colores, superficies, bordes) y clases comunes (`btn-primary`, `btn-icon`, `input`)
+- [x] HTTPS, cookies, CORS y CSRF
+- [x] Sustituir URLs `localhost` de API/SSE por configuración de producción y enviar credenciales en streaming.
+- [x] Eliminar secretos y quitar persistencia del navegador si hay.
+- [x] CSP, auditoria de dependencias (`npm audit --audit-level=high` en la CI; quedan 2 avisos moderados de `@tailwindcss/typography` aceptados)
+- [x] Configuración de producción (nginx, ver `docs/frontend-production.md`)
+
+### Mejoras de interfaz pendientes
+
+- [ ] Resaltado de sintaxis y botón "copiar" en los bloques de código
+- [ ] Mostrar los errores al usuario (avisos en pantalla) en lugar de solo en la consola
+- [ ] Campo de mensaje que crece automáticamente con el texto
+- [ ] Diseño responsive: barra lateral plegable en móvil
+- [ ] Modo oscuro (basta con redefinir los tokens de diseño)
+- [ ] Revisión de accesibilidad: foco visible, etiquetas `aria` y contraste
 
 ---
 

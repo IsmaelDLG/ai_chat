@@ -32,13 +32,7 @@ function Chat() {
   }, [conversation, getMessages, clearMessages]);
 
   const handleSendMessage = (message: string) => {
-    if (!conversation?.id) {
-      console.log("Conversation ID is not defined");
-    } else {
-      console.log(`current time is ${new Date().toLocaleDateString()}`)
-      sendMessage(conversation?.id, message);
-      console.log(`current time is ${new Date().toLocaleDateString()}`)
-    }
+    if (conversation?.id) sendMessage(conversation.id, message);
   };
 
   const handleCloseConversation = () => {
@@ -49,14 +43,22 @@ function Chat() {
     createConversation("");
   }
 
+  // Genera el título cuando la conversación abierta no tiene y ya existe una
+  // respuesta del asistente guardada (id != null) de esa misma conversación.
   useEffect(() => {
-    if (!conversation?.title && messages.length > 1 && !isLoading)
-      generateConversationTitle()
+    if (!conversation || conversation.title || isLoading) return;
+    const hasSavedAnswer = messages.some(
+      (m) =>
+        m.conversationId === conversation.id &&
+        m.role === "assistant" &&
+        m.id !== null,
+    );
+    if (hasSavedAnswer) generateConversationTitle(conversation.id);
   }, [conversation, messages, isLoading, generateConversationTitle])
 
 
   return (
-    <main className="flex flex-col min-w-0 w-full ">
+    <main className="flex min-w-0 flex-1 flex-col">
       {conversation?.id && <>
       <ChatHeader
         conversation={conversation}

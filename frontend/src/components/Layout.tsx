@@ -1,7 +1,22 @@
+import { useEffect } from 'react'
+import useAuthStore from '../state/authStore'
+import AuthScreen from './Auth/AuthScreen'
 import Chat from './Chat'
 import Sidebar from './Sidebar'
 
 function Layout() {
+  const status = useAuthStore((state) => state.status)
+  const checkSession = useAuthStore((state) => state.check)
+
+  // Comprueba la sesión al cargar la aplicación (p. ej. al volver de GitHub)
+  useEffect(() => {
+    checkSession()
+  }, [checkSession])
+
+  // El chat solo se monta con sesión autorizada, así no se lanzan
+  // peticiones a la API que fallarían con 401.
+  if (status !== 'authorized') return <AuthScreen />
+
   return (
     <div className="flex h-screen">
       <Sidebar />
@@ -11,5 +26,3 @@ function Layout() {
 }
 
 export default Layout
-
-

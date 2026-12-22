@@ -51,6 +51,15 @@ services:
   frontend:
     build:
       context: ./frontend
+      # Servidor de Vite; compose.production.yaml cambia a la etapa nginx
+      target: dev
+    # node_modules vive en un volumen que no se actualiza al reconstruir la imagen:
+    # se sincroniza con package-lock.json en cada arranque antes de lanzar Vite.
+    # (npm install y no npm ci, que falla al intentar borrar el volumen montado)
+    command: sh -c "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0"
+    environment:
+      # El proxy /api de Vite apunta al servicio backend dentro de la red de Compose
+      VITE_PROXY_TARGET: http://backend:8000
     ports:
       - "5173:5173"
     depends_on:

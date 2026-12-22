@@ -1,3 +1,5 @@
+import re
+
 from app.models.conversation import ConversationCreateDTO as requestDTO
 from app.models.conversation import ConversationDTO as responseDTO
 from app.models.message import ChatCompletionMessage
@@ -5,6 +7,32 @@ from app.dataaccess.repositories.conversation import ConversationRepository
 from app.dataaccess.repositories.message import MessageRepository
 from app.core.exceptions import ConversationNotFoundError, ConversationSaveError
 from app.integrations.llm.chat import generate_response
+
+TITLE_MAX_LENGTH = 80
+_THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+_TITLE_PREFIX = re.compile(r"^(title|título|titulo)\s*:\s*", re.IGNORECASE)
+_TITLE_STRIP_CHARS = " \t\"'`*#«»“”‘’"
+
+
+def _truncate(text: str, max_length: int = TITLE_MAX_LENGTH) -> str:
+    if len(text) <= max_length:
+        return text
+    return text[: max_length - 1].rstrip() + "…"
+
+
+def clean_title(raw_title: str, fallback: str) -> str:
+    """Limpia el texto devuelto por el LLM para usarlo como título.
+
+    Quita bloques <think>, comillas, markdown y prefijos tipo "Title:", se queda
+    con la primera línea no vacía y la recorta. Si no queda nada útil, usa el
+    texto de respaldo (normalmente el primer mensaje del usuario).
+    """
+    text = _THINK_BLOCK.sub("", raw_title)
+    first_line = next((line.strip() for line in text.splitlines() if line.strip()), "")
+    title = _TITLE_PREFIX.sub("", first_line).strip(_TITLE_STRIP_CHARS)
+    if not title:
+        title = " ".join(fallback.split())
+    return _truncate(title) or "New conversation"
 
 
 class ConversationService:
@@ -42,13 +70,18 @@ class ConversationService:
                 content="Based on the conversation so far, what would be a good title? Please, generate one in the language of the previous messages. Return it as plain text, without quotes or any other formatting. Keep it short.",
             )
         )
-        messages = [message.model_dump() for message in messages_parsed]
+        first_user_message = next(
+            (m.content for m in messages_parsed if m.role == "user"), ""
+        )
+        llm_messages = [message.model_dump() for message in messages_parsed]
 
-        response_str = await generate_response(messages)
+        # El título no necesita búsquedas web: se genera sin herramientas
+        raw_title = await generate_response(llm_messages, use_tools=False)
+        title = clean_title(raw_title, fallback=first_user_message)
 
-        conversation.title = response_str
+        conversation.title = title
         try:
-            await self.repository.update_title(conversation_id, response_str)
+            await self.repository.update_title(conversation_id, title)
         except Exception:
             raise ConversationSaveError()
 

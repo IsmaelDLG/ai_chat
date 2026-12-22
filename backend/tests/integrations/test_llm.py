@@ -309,3 +309,22 @@ async def test_execute_tool_serializes_search_results():
 async def test_execute_tool_rejects_invalid_calls(name, arguments):
     with pytest.raises(ValueError):
         await execute_tool(name, arguments)
+
+
+@pytest.mark.asyncio
+async def test_generate_response_without_tools_omits_tool_arguments():
+    assistant_message = SimpleNamespace(content="Title", tool_calls=None)
+    response = SimpleNamespace(choices=[SimpleNamespace(message=assistant_message)])
+
+    with patch.object(
+        chat.client.chat.completions,
+        "create",
+        new=AsyncMock(return_value=response),
+    ) as create:
+        result = await chat.generate_response(
+            [{"role": "user", "content": "Hi"}], use_tools=False
+        )
+
+    assert result == "Title"
+    assert "tools" not in create.await_args.kwargs
+    assert "tool_choice" not in create.await_args.kwargs

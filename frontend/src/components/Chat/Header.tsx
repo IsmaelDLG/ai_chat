@@ -7,21 +7,25 @@ interface HeaderProps {
 }
 
 const ChatHeader: React.FC<HeaderProps> = ({ conversation, onClose }) => {
+  if (!conversation?.id) return null;
+
   return (
-    <header className="flex w-full">
-      <div className="w-9/10 mx-auto pt-5 pb-2 px-5 bg-white flex flex-row justify-between">
-        {conversation?.id && (
-          <>
-            <h2 className="text-xl font-bold text-gray-900">
-              {conversation?.title}
-            </h2>
-            <button className="text-xl" onClick={onClose}>
-              <X className="w-6 h-6" />
-            </button>
-          </>
-        )}
+    <header className="border-b border-border">
+      <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-5 py-3">
+        <h2 className="truncate text-lg font-semibold">
+          {conversation.title || (
+            <span className="italic text-muted">Nueva conversación</span>
+          )}
+        </h2>
+        <button
+          onClick={onClose}
+          className="btn-icon"
+          title="Cerrar conversación"
+          aria-label="Cerrar conversación"
+        >
+          <X className="size-5" />
+        </button>
       </div>
-      <div className="py-5 bg-linear-to-t from-transparent to-white"></div>
     </header>
   );
 };

@@ -1,5 +1,6 @@
 import type { Message, MessageResponse } from "../types";
-import { api } from "./client";
+import { API_BASE_URL } from "../config";
+import { api, notifyAuthError } from "./client";
 
 type StreamMessageResponse = Omit<MessageResponse, "id"> & { id: number | null };
 
@@ -38,11 +39,14 @@ export const streamMessageResponse = async (
   messageId: number,
   onChunk: (message: Message) => void,
 ): Promise<Message> => {
+  // fetch no envía cookies a otros orígenes por defecto: "include" garantiza
+  // que la cookie de sesión viaje también si la API está en otro dominio.
   const response = await fetch(
-    `http://localhost:8000/api/messages/${messageId}/response/sse`,
-    { method: "POST" },
+    `${API_BASE_URL}/messages/${messageId}/response/sse`,
+    { method: "POST", credentials: "include" },
   );
   if (!response.ok) {
+    notifyAuthError(response.status);
     throw new Error(`Error en el stream: ${response.statusText}`);
   }
 

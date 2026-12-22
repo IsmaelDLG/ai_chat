@@ -9,14 +9,19 @@ from app.integrations.llm.tools import WEB_SEARCH_TOOL, execute_tool
 settings = get_settings()
 
 
-async def generate_response(messages: list[dict[str, Any]]) -> str:
+async def generate_response(
+    messages: list[dict[str, Any]], use_tools: bool = True
+) -> str:
+    # Sin herramientas (p. ej. al generar títulos) no se ofrece web_search al modelo
+    tool_kwargs: dict[str, Any] = (
+        {"tools": [WEB_SEARCH_TOOL], "tool_choice": "auto"} if use_tools else {}
+    )
     try:
         for tool_round in range(settings.llm_max_tool_calls + 1):
             response = await client.chat.completions.create(
                 model=settings.llm_model,
                 messages=messages,
-                tools=[WEB_SEARCH_TOOL],
-                tool_choice="auto",
+                **tool_kwargs,
             )
 
             assistant_message = response.choices[0].message

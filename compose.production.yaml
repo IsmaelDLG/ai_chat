@@ -7,3 +7,14 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL to the HTTPS frontend URL}
       CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS to the HTTPS frontend origin}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:?Set FORWARDED_ALLOW_IPS to trusted proxy IPs}
+
+  frontend:
+    build:
+      target: production
+    # Se descartan el comando, el volumen y el puerto de Vite del compose base
+    command: !reset null
+    volumes: !reset []
+    ports: !override
+      - "8080:8080"
+    environment: !override
+      API_UPSTREAM: http://backend:8000
