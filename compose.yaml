@@ -51,6 +51,8 @@ services:
   frontend:
     build:
       context: ./frontend
+      # Servidor de Vite; compose.production.yaml cambia a la etapa nginx
+      target: dev
     # node_modules vive en un volumen que no se actualiza al reconstruir la imagen:
     # se sincroniza con package-lock.json en cada arranque antes de lanzar Vite.
     # (npm install y no npm ci, que falla al intentar borrar el volumen montado)

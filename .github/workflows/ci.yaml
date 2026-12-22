@@ -62,6 +62,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Falla si hay vulnerabilidades conocidas de severidad alta o crítica
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
       # --if-present: no falla si todavía no tienes ese script en package.json
       - name: Lint
         run: npm run lint --if-present

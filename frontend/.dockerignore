@@ -1,0 +1,6 @@
+# Se instalan dentro de la imagen; el node_modules de Windows no sirve en Linux
+node_modules
+dist
+# Nunca meter secretos ni configuración local en la imagen
+.env*
+*.log

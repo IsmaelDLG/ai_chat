@@ -189,11 +189,11 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 - [x] Renderizado de markdown de los mensajes (`react-markdown` + `remark-gfm`, sin HTML crudo)
 - [x] Corregir funcionalidad de generar titulo
 - [x] Unificar estilos: tokens de diseño en `src/index.css` (colores, superficies, bordes) y clases comunes (`btn-primary`, `btn-icon`, `input`)
-- [ ] HTTPS, cookies, CORS y CSRF
+- [x] HTTPS, cookies, CORS y CSRF
 - [x] Sustituir URLs `localhost` de API/SSE por configuración de producción y enviar credenciales en streaming.
-- [ ] Eliminar secretos y quitar persistencia del navegador si hay.
-- [ ] CSP, auditoria de dependencias (`npm audit` reporta vulnerabilidades en `cross-spawn`, `brace-expansion` y `follow-redirects`)
-- [ ] Configuración de producción
+- [x] Eliminar secretos y quitar persistencia del navegador si hay.
+- [x] CSP, auditoria de dependencias (`npm audit --audit-level=high` en la CI; quedan 2 avisos moderados de `@tailwindcss/typography` aceptados)
+- [x] Configuración de producción (nginx, ver `docs/frontend-production.md`)
 
 ### Mejoras de interfaz pendientes
 

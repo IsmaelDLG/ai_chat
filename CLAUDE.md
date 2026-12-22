@@ -40,7 +40,9 @@ npm run lint
 npm run build     # tsc -b && vite build — CI runs lint + build
 ```
 
-CI (`.github/workflows/ci.yaml`): backend black + pytest on Python 3.12, frontend lint + build on Node 22, then Docker image builds (pushed to GHCR on master only).
+CI (`.github/workflows/ci.yaml`): backend black + pytest on Python 3.12, frontend `npm audit --audit-level=high` + lint + build on Node 22, then Docker image builds (pushed to GHCR on master only).
+
+`frontend/Dockerfile` is multi-stage: `dev` (Vite, used by `compose.yaml`), `build` (`VITE_API_BASE_URL` build arg, default `/api`) and `production` (last stage, so the CI image; unprivileged nginx on port 8080). `compose.production.yaml` switches the frontend to `production`, exposed on http://localhost:8080. nginx config is `frontend/nginx/default.conf.template` (SPA fallback, caching, unbuffered `/api/` proxy to `API_UPSTREAM` for NDJSON streaming, CSP and security headers); see `docs/frontend-production.md`. Keep the CSP strict: no inline scripts/styles.
 
 ## Backend architecture
 
