@@ -43,7 +43,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
           <p className="whitespace-pre-wrap">{content}</p>
         ) : (
           // react-markdown no interpreta HTML incrustado (protege frente a XSS)
-          <div className="prose prose-zinc max-w-none prose-a:text-primary prose-pre:overflow-x-auto">
+          <div className="prose prose-zinc max-w-none dark:prose-invert prose-a:text-accent prose-pre:overflow-x-auto">
             <Markdown
               remarkPlugins={[remarkGfm]}
               rehypePlugins={[rehypeHighlight]}

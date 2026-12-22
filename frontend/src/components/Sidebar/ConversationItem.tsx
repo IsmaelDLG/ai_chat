@@ -15,7 +15,7 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({ conversation
                 onClick={() => onSelect(id)}
                 className={`w-full truncate rounded-lg px-3 py-2 text-left transition-colors ${
                     isActive
-                        ? "bg-primary-soft font-medium text-primary"
+                        ? "bg-primary-soft font-medium text-accent"
                         : "hover:bg-surface-hover"
                 }`}
             >

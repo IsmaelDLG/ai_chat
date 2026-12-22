@@ -13,11 +13,15 @@
   --color-primary-hover: var(--color-indigo-500);
   --color-primary-soft: var(--color-indigo-50);
   --color-primary-contrast: var(--color-white);
+  /* Color de marca para texto e iconos (enlaces, elemento activo) */
+  --color-accent: var(--color-indigo-600);
 
   --color-surface: var(--color-white);
   --color-surface-muted: var(--color-zinc-50);
   --color-surface-hover: var(--color-zinc-100);
   --color-border: var(--color-zinc-200);
+  /* Fondo oscurecido detrás de los paneles superpuestos (móvil) */
+  --color-overlay: var(--color-zinc-950);
 
   --color-foreground: var(--color-zinc-900);
   --color-muted: var(--color-zinc-500);
@@ -29,7 +33,32 @@
   --color-code-muted: var(--color-zinc-400);
 }
 
+/*
+  Tema oscuro: se activa solo si el sistema operativo o el navegador lo usan.
+  Basta con redefinir los tokens; los componentes no cambian.
+*/
 @layer base {
+  :root {
+    /* Controles nativos (scrollbars, formularios) acordes al tema */
+    color-scheme: light dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-primary-soft: var(--color-indigo-950);
+      --color-accent: var(--color-indigo-300);
+
+      --color-surface: var(--color-zinc-900);
+      --color-surface-muted: var(--color-zinc-950);
+      --color-surface-hover: var(--color-zinc-800);
+      --color-border: var(--color-zinc-700);
+
+      --color-foreground: var(--color-zinc-100);
+      --color-muted: var(--color-zinc-400);
+      --color-danger: var(--color-red-400);
+    }
+  }
+
   body {
     @apply bg-surface text-foreground antialiased;
   }

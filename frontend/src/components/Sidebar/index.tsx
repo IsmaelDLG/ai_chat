@@ -28,7 +28,7 @@ function Sidebar() {
             {/* Fondo oscurecido detrás del panel (solo móvil); al pulsarlo se cierra */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 z-30 bg-foreground/40 md:hidden"
+                    className="fixed inset-0 z-30 bg-overlay/50 md:hidden"
                     onClick={close}
                     aria-hidden="true"
                 />
@@ -46,7 +46,7 @@ function Sidebar() {
             >
                 <header className="flex items-center justify-between border-b border-border px-4 py-3">
                     <div className="flex items-center gap-2">
-                        <MessageSquare className="size-5 text-primary" />
+                        <MessageSquare className="size-5 text-accent" />
                         <h2 className="text-lg font-semibold">Conversaciones</h2>
                     </div>
                     <div className="flex items-center">
