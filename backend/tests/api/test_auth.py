@@ -177,6 +177,37 @@ def test_github_callback_rejects_missing_state(auth_app):
     github_client.post.assert_not_awaited()
 
 
+def test_github_callback_rejects_non_ascii_state(auth_app):
+    client, _, service, _ = auth_app
+    client.cookies.set(OAUTH_STATE_COOKIE, "expected-state", path="/")
+
+    response = client.get("/api/auth/github/callback?code=auth-code&state=%C3%B1")
+
+    assert response.status_code == 400
+    service.create_session.assert_not_awaited()
+
+
+@pytest.mark.parametrize("authorized_user_id", [1234, None])
+def test_github_callback_does_not_create_session_for_other_accounts(
+    auth_app, authorized_user_id
+):
+    client, settings, service, github_client = auth_app
+    settings.github_authorized_user_id = authorized_user_id
+    github_client.get.return_value = FakeResponse({"id": 5678, "login": "stranger"})
+    client.cookies.set(OAUTH_STATE_COOKIE, "expected-state", path="/")
+
+    response = client.get(
+        "/api/auth/github/callback?code=auth-code&state=expected-state"
+    )
+
+    assert response.status_code == 303
+    assert (
+        response.headers["location"] == "http://localhost:5173/?auth_error=unauthorized"
+    )
+    assert "ai_chat_session=" not in str(response.headers.get_list("set-cookie"))
+    service.create_session.assert_not_awaited()
+
+
 def test_github_oauth_is_unavailable_without_client_credentials(monkeypatch):
     monkeypatch.setattr(
         auth_routes,

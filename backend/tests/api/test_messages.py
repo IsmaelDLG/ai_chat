@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.auth_deps import require_authorized_user
-from app.api.deps import get_message_service
+from app.api.deps import get_message_service, get_usage_service
+from app.services.usage import UsageService
 from app.core.exceptions import MessageNotFoundError
 from app.main import app
 from app.models.message import MessageDTO, Role
@@ -18,6 +19,11 @@ def message_service():
 
 @pytest.fixture
 def client(message_service, monkeypatch):
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_usage_service,
+        lambda: MagicMock(spec=UsageService),
+    )
     monkeypatch.setitem(
         app.dependency_overrides,
         get_message_service,

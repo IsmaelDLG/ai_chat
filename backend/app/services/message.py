@@ -1,7 +1,7 @@
 import datetime
-import asyncio
 from collections.abc import AsyncGenerator
 
+from app.core.config import get_settings
 from app.core.exceptions import (
     ConversationNotFoundError,
     InvalidMessageRoleError,
@@ -11,7 +11,6 @@ from app.core.exceptions import (
 )
 
 from app.models.message import (
-    ChatCompletionMessage,
     MessageCreateFullDTO,
     MessageDTO,
     Role,
@@ -20,12 +19,20 @@ from app.dataaccess.repositories.conversation import ConversationRepository
 from app.dataaccess.repositories.message import MessageRepository
 from app.models.conversation import ConversationDTO
 from app.integrations.llm.chat import generate_response, stream_response
+from app.services.history import build_llm_history
+from app.services.usage import UsageService
 
 
 class MessageService:
-    def __init__(self, msg_repo: MessageRepository, conv_repo: ConversationRepository):
+    def __init__(
+        self,
+        msg_repo: MessageRepository,
+        conv_repo: ConversationRepository,
+        usage: UsageService,
+    ):
         self.repository = msg_repo
         self.conv_repository = conv_repo
+        self.usage = usage
 
     async def get_messages(self, conversation_id: int) -> list[MessageDTO]:
         conversation: ConversationDTO = await self.conv_repository.get_by_id(
@@ -69,18 +76,21 @@ class MessageService:
         conversation_messages = await self.repository.get_by_conversation_id(
             conversation_id
         )
-        messages_parsed = [
-            ChatCompletionMessage.model_validate(message.model_dump())
-            for message in conversation_messages
-        ]
-        messages = [message.model_dump() for message in messages_parsed]
+        # A partir de aquí se espera al LLM: no retener la conexión a la BD
+        await self.repository.release_connection()
+
+        messages = build_llm_history(
+            conversation_messages, get_settings().llm_max_history_chars
+        )
         return message, messages
 
     async def generate_response(self, message_id: int) -> MessageDTO:
         message, messages = await self._get_response_context(message_id)
         conversation_id = message.conversation_id
 
-        response_str = await generate_response(messages)
+        response_str = await generate_response(
+            messages, allow_search=self.usage.allow_web_search
+        )
 
         assistant_message = MessageCreateFullDTO(
             conversation_id=message.conversation_id,
@@ -110,7 +120,9 @@ class MessageService:
         full_response = ""
         created_at = datetime.datetime.now(datetime.timezone.utc)
         try:
-            async for delta in stream_response(messages):
+            async for delta in stream_response(
+                messages, allow_search=self.usage.allow_web_search
+            ):
                 full_response += delta
                 dto = MessageDTO(
                     id=None,  # El ID de BD aún no existe mientras streameamos
@@ -121,9 +133,6 @@ class MessageService:
                 )
 
                 yield dto.model_dump_json() + "\n"
-        except asyncio.CancelledError:
-            # Manejar la cancelación de la solicitud
-            print("La solicitud fue cancelada por el cliente.")
         except LLMNotAvailableError:
             raise
         except Exception as exc:

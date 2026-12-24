@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 
 from app.api.routes.conversation import router
 from app.api.auth_deps import require_authorized_user
-from app.api.deps import get_conversation_service
+from app.api.deps import get_conversation_service, get_usage_service
+from app.services.usage import UsageService
 from app.models.conversation import ConversationCreateDTO, ConversationDTO
 from datetime import datetime, timezone as tz
 
@@ -25,6 +26,7 @@ def client(mock_conversation_service):
         lambda: mock_conversation_service
     )
     app.dependency_overrides[require_authorized_user] = lambda: None
+    app.dependency_overrides[get_usage_service] = lambda: MagicMock(spec=UsageService)
 
     return TestClient(app)
 
