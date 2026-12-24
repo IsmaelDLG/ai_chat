@@ -8,6 +8,12 @@ map $http_x_forwarded_proto $forwarded_proto {
     ""      $scheme;
 }
 
+# Límites por IP (429 al superarlos). El login es público y apenas se usa, así
+# que es más estricto que el resto de la API.
+limit_req_zone $binary_remote_addr zone=auth:1m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=api:1m rate=10r/s;
+limit_req_status 429;
+
 server {
     listen 8080;
     server_name _;
@@ -17,31 +23,49 @@ server {
     # No anunciar la versión de nginx
     server_tokens off;
 
+    # IP real del visitante cuando hay un ingress delante. Solo se acepta
+    # X-Forwarded-For si la conexión viene de TRUSTED_PROXY_CIDR; sin esto,
+    # todos los visitantes compartirían el mismo límite.
+    set_real_ip_from ${TRUSTED_PROXY_CIDR};
+    real_ip_header X-Forwarded-For;
+
+    # Un mensaje del chat ocupa como mucho unos 120 KB
+    client_max_body_size 256k;
+
     # Cabeceras de seguridad. Solo se definen aquí: si un "location" usara
     # add_header, dejaría de heredar todas estas.
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "same-origin" always;
+    # Los navegadores ignoran HSTS si la página no llega por HTTPS
+    add_header Strict-Transport-Security "max-age=31536000" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
 
-    # API: proxy al backend. Se conserva la cabecera Origin del navegador
-    # (nginx no la toca) para la protección CSRF del backend.
-    location /api/ {
+    # Proxy al backend, común a todos los "location" con proxy_pass (se hereda
+    # mientras ninguno defina su propio proxy_set_header). Se conserva la cabecera
+    # Origin del navegador (nginx no la toca) para la protección CSRF del backend.
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $forwarded_proto;
+    proxy_set_header X-Forwarded-Host $host;
+    # Respuestas en streaming (NDJSON): reenviar cada trozo sin acumular
+    proxy_buffering off;
+    proxy_cache off;
+    # El LLM puede tardar en responder (búsquedas web, modelos lentos)
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+
+    # Login con GitHub (público)
+    location /api/auth/github/ {
+        limit_req zone=auth burst=10 nodelay;
         proxy_pass ${API_UPSTREAM};
-        proxy_http_version 1.1;
+    }
 
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $forwarded_proto;
-        proxy_set_header X-Forwarded-Host $host;
-
-        # Respuestas en streaming (NDJSON): reenviar cada trozo sin acumular
-        proxy_buffering off;
-        proxy_cache off;
-        # El LLM puede tardar en responder (búsquedas web, modelos lentos)
-        proxy_read_timeout 300s;
-        proxy_send_timeout 300s;
+    location /api/ {
+        limit_req zone=api burst=40 nodelay;
+        proxy_pass ${API_UPSTREAM};
     }
 
     # Ficheros con hash en el nombre generados por Vite: caché larga

@@ -4,3 +4,6 @@
 // VITE_API_BASE_URL si la API vive en otro dominio.
 export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? "/api";
+
+// Máximo de caracteres por mensaje: igual que MAX_MESSAGE_LENGTH del backend
+export const MAX_MESSAGE_LENGTH = 20_000;
