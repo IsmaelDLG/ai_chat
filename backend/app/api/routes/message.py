@@ -10,7 +10,8 @@ from app.models.message import (
 )
 from app.services.message import MessageService
 
-from app.api.deps import get_message_service
+from app.api.deps import get_message_service, limit_llm_usage
+from app.services.usage import UsageKind
 
 router = APIRouter(
     prefix="/api/conversations/{conversation_id}/messages",
@@ -47,7 +48,11 @@ async def create(
     return response
 
 
-@response_router.post("/{message_id}/response", response_model=MessageDTO)
+@response_router.post(
+    "/{message_id}/response",
+    response_model=MessageDTO,
+    dependencies=[Depends(limit_llm_usage(UsageKind.RESPONSE))],
+)
 async def generate_response(
     message_id: int,
     service: MessageService = Depends(get_message_service),
@@ -55,7 +60,10 @@ async def generate_response(
     return await service.generate_response(message_id)
 
 
-@response_router.post("/{message_id}/response/sse")
+@response_router.post(
+    "/{message_id}/response/sse",
+    dependencies=[Depends(limit_llm_usage(UsageKind.RESPONSE))],
+)
 async def create_stream(
     message_id: int,
     service: MessageService = Depends(get_message_service),

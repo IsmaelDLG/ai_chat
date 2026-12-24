@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +21,10 @@ class AuthSessionRepository:
             select(AuthSession).where(AuthSession.token_hash == token_hash)
         )
         return result.scalar_one_or_none()
+
+    async def delete_expired(self, now: datetime) -> None:
+        await self.db.execute(delete(AuthSession).where(AuthSession.expires_at <= now))
+        await self.db.commit()
 
     async def revoke(self, session_id: int) -> None:
         await self.db.execute(delete(AuthSession).where(AuthSession.id == session_id))

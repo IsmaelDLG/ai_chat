@@ -15,6 +15,7 @@ from app.core.exceptions import (
     MessageNotFoundError,
     MessageSaveError,
     LLMNotAvailableError,
+    UsageLimitExceededError,
 )
 
 from app.api.routes.health import router as health_router
@@ -32,6 +33,8 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     docs_url=None,
+    # Fuera de desarrollo no se publica la documentación de la API
+    openapi_url="/openapi.json" if settings.docs_enabled else None,
 )
 
 
@@ -108,6 +111,23 @@ async def llm_not_available_handler(request: Request, exc: LLMNotAvailableError)
     )
 
 
+@app.exception_handler(UsageLimitExceededError)
+async def usage_limit_exceeded_handler(request: Request, exc: UsageLimitExceededError):
+    logger.warning(
+        "usage_limit_exceeded",
+        extra={
+            "event_name": "usage.limit.exceeded",
+            "request_id": getattr(request.state, "request_id", None),
+            "reason": exc.reason,
+        },
+    )
+    return JSONResponse(
+        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        content={"detail": str(exc)},
+        headers={"Retry-After": str(exc.retry_after)},
+    )
+
+
 # Generic catch-all handler for any unhandled exceptions
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
@@ -136,7 +156,6 @@ app.add_middleware(
 )
 
 
-@app.get("/docs", include_in_schema=False)
 async def swagger_docs() -> HTMLResponse:
     swagger_response = get_swagger_ui_html(
         openapi_url=app.openapi_url or "/openapi.json",
@@ -170,6 +189,9 @@ async def swagger_docs() -> HTMLResponse:
         headers=headers,
     )
 
+
+if settings.docs_enabled:
+    app.add_api_route("/docs", swagger_docs, include_in_schema=False)
 
 app.include_router(health_router)
 app.include_router(auth_router)

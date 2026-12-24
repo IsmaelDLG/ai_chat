@@ -18,6 +18,8 @@ class AuthService:
     async def create_session(self, github_user_id: int, github_username: str) -> str:
         token = secrets.token_urlsafe(32)
         now = datetime.now(tz.utc)
+        # Limpieza de sesiones caducadas: basta con hacerla en cada login
+        await self.repository.delete_expired(now)
         await self.repository.create(
             AuthSession(
                 token_hash=hash_session_token(token),

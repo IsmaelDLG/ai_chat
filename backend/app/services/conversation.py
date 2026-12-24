@@ -2,11 +2,12 @@ import re
 
 from app.models.conversation import ConversationCreateDTO as requestDTO
 from app.models.conversation import ConversationDTO as responseDTO
-from app.models.message import ChatCompletionMessage
 from app.dataaccess.repositories.conversation import ConversationRepository
 from app.dataaccess.repositories.message import MessageRepository
+from app.core.config import get_settings
 from app.core.exceptions import ConversationNotFoundError, ConversationSaveError
 from app.integrations.llm.chat import generate_response
+from app.services.history import build_llm_history
 
 TITLE_MAX_LENGTH = 80
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
@@ -60,20 +61,17 @@ class ConversationService:
         if not messages:
             raise ConversationNotFoundError(conversation_id)
 
-        messages_parsed = [
-            ChatCompletionMessage.model_validate(message.model_dump())
-            for message in messages
-        ]
-        messages_parsed.append(
-            ChatCompletionMessage(
-                role="user",
-                content="Based on the conversation so far, what would be a good title? Please, generate one in the language of the previous messages. Return it as plain text, without quotes or any other formatting. Keep it short.",
-            )
+        # A partir de aquí se espera al LLM: no retener la conexión a la BD
+        await self.msg_repository.release_connection()
+
+        first_user_message = next((m.content for m in messages if m.role == "user"), "")
+        llm_messages = build_llm_history(messages, get_settings().llm_max_history_chars)
+        llm_messages.append(
+            {
+                "role": "user",
+                "content": "Based on the conversation so far, what would be a good title? Please, generate one in the language of the previous messages. Return it as plain text, without quotes or any other formatting. Keep it short.",
+            }
         )
-        first_user_message = next(
-            (m.content for m in messages_parsed if m.role == "user"), ""
-        )
-        llm_messages = [message.model_dump() for message in messages_parsed]
 
         # El título no necesita búsquedas web: se genera sin herramientas
         raw_title = await generate_response(llm_messages, use_tools=False)

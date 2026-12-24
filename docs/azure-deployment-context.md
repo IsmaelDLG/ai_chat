@@ -43,8 +43,8 @@ cookie restrictions.
 - GitHub OAuth callback and post-login frontend redirect are configured separately by
   `GITHUB_CALLBACK_URL` and `FRONTEND_URL`. The callback must exactly match the GitHub
   OAuth App configuration.
-- The public `/health`, `/docs`, and OpenAPI endpoints are not an authentication
-  boundary. `/health` currently returns a simple status and does not check database
+- `/docs` and OpenAPI are only served when `ENVIRONMENT=development`. The public `/health`
+  endpoint is not an authentication boundary. `/health` currently returns a simple status and does not check database
   readiness.
 
 Relevant implementation: [production Compose override](../compose.production.yaml),
@@ -155,12 +155,13 @@ Compose invocation is documented in the [README](../README.md).
 
 ## Public-deployment security work still outstanding
 
-HTTPS protects transport but does not replace application controls. The roadmap still
-lists rate limiting, per-chat/web-search usage limits, and safe logging as incomplete.
+HTTPS protects transport but does not replace application controls. Rate limits
+and usage quotas are implemented (see [usage limits](usage-limits.md)); they rely on nginx
+being the only public entry point and on `TRUSTED_PROXY_CIDR` matching the ingress.
 Before opening the API to public traffic:
 
-- Add application or gateway rate limits and resource/usage caps; protect paid model and
-  web-search calls from abuse.
+- Set `TRUSTED_PROXY_CIDR`, keep the backend on internal ingress, and set a spending cap
+  at the LLM provider.
 - Keep authorization enabled and verify the configured GitHub allowlist. This project
   currently targets a single allowlisted GitHub user, not general public registration.
 - Review logs and monitoring. Disable SQL echo, avoid logging cookies/tokens/secrets or
