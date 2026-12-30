@@ -69,13 +69,15 @@ true`. Do not deploy the Vite development server as the production frontend.
 
 ### 2. PostgreSQL transport and logging
 
-The current [database engine setup](../backend/app/dataaccess/db.py) builds a plain
-PostgreSQL URL, does not configure TLS certificate verification, and enables SQLAlchemy
-`echo=True`. Before connecting to Azure Database for PostgreSQL:
+The [database engine setup](../backend/app/dataaccess/db.py) and Alembic share the same
+URL and TLS settings, and SQL echo is off. With `DB_SSL_VERIFY=true` the connection
+requires TLS and validates the server certificate and hostname against the system CAs;
+the default (`false`) is for the local Compose database. Before connecting to Azure
+Database for PostgreSQL:
 
-- Add and verify TLS certificate validation for the database connection.
+- Set `DB_SSL_VERIFY=true` and verify the connection.
 - Use private networking/firewall rules so only the backend can reach the database.
-- Disable SQL echo in production; query logs may expose sensitive values or user data.
+- Keep SQL echo disabled; query logs may expose sensitive values or user data.
 - Store production data in the managed database, not the Compose PostgreSQL container.
 - Configure backups, retention, recovery access, and least-privilege database credentials.
 
@@ -142,6 +144,8 @@ development values; do not use it unchanged for Azure or upload a real `backend/
 | `FORWARDED_ALLOW_IPS` | Verified trusted ingress/proxy peer addresses for the chosen Azure service |
 | `DB_USER`, `DB_PASSWORD` | Least-privilege managed PostgreSQL credentials; password is a secret |
 | `DB_HOST`, `DB_NAME` | Managed PostgreSQL hostname (and port if required) and database name |
+| `DB_SSL_VERIFY` | `true` |
+| `LLM_MAX_TOKENS_PARAM` | `max_completion_tokens` if the model rejects `max_tokens` (OpenAI/Azure reasoning models) |
 | `LLM_BASE_URL`, `LLM_MODEL` | Reachable production model endpoint and model name |
 | `LLM_API_KEY` | Store as a secret when the model endpoint requires it |
 | `AUTH_SESSION_COOKIE_NAME`, `AUTH_SESSION_MAX_AGE_SECONDS` | Optional; retain secure defaults unless there is a reason to change them |

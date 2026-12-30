@@ -341,3 +341,59 @@ async def test_tool_is_not_executed_without_search_quota():
     assert denied == chat.SEARCH_LIMIT_MESSAGE
     assert allowed == "[]"
     execute.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_stream_response_ignores_chunks_without_choices():
+    async def response_stream():
+        yield SimpleNamespace(choices=[])
+        yield SimpleNamespace(
+            choices=[SimpleNamespace(delta=SimpleNamespace(content="Hello"))]
+        )
+        yield SimpleNamespace(choices=[])
+
+    with patch.object(
+        chat.client.chat.completions,
+        "create",
+        new=AsyncMock(return_value=response_stream()),
+    ):
+        result = [
+            delta
+            async for delta in chat.stream_response([{"role": "user", "content": "Hi"}])
+        ]
+
+    assert result == ["Hello"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("param", "other"),
+    [
+        ("max_tokens", "max_completion_tokens"),
+        ("max_completion_tokens", "max_tokens"),
+    ],
+)
+async def test_output_limit_uses_configured_parameter(param, other):
+    async def response_stream():
+        yield SimpleNamespace(choices=[])
+
+    message = SimpleNamespace(content="Hello", tool_calls=None)
+    response = SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+    with (
+        patch.object(chat.settings, "llm_max_tokens_param", param),
+        patch.object(chat.settings, "llm_max_output_tokens", 123),
+        patch.object(
+            chat.client.chat.completions,
+            "create",
+            new=AsyncMock(side_effect=[response, response_stream()]),
+        ) as create,
+    ):
+        await chat.generate_response([{"role": "user", "content": "Hi"}])
+        async for _ in chat.stream_response([{"role": "user", "content": "Hi"}]):
+            pass
+
+    assert create.await_count == 2
+    for call in create.await_args_list:
+        assert call.kwargs[param] == 123
+        assert other not in call.kwargs

@@ -17,6 +17,10 @@ SEARCH_LIMIT_MESSAGE = (
 )
 
 
+def _output_limit() -> dict[str, Any]:
+    return {settings.llm_max_tokens_param: settings.llm_max_output_tokens}
+
+
 async def _run_tool(name: str, arguments: str, allow_search: SearchGuard | None) -> str:
     # Sin cuota no se corta la respuesta: se avisa al modelo para que siga sin buscar
     if allow_search is not None and not await allow_search():
@@ -38,7 +42,7 @@ async def generate_response(
             response = await client.chat.completions.create(
                 model=settings.llm_model,
                 messages=messages,
-                max_tokens=settings.llm_max_output_tokens,
+                **_output_limit(),
                 **tool_kwargs,
             )
 
@@ -83,7 +87,7 @@ async def stream_response(
             response = await client.chat.completions.create(
                 model=settings.llm_model,
                 messages=messages,
-                max_tokens=settings.llm_max_output_tokens,
+                **_output_limit(),
                 tools=[WEB_SEARCH_TOOL],
                 tool_choice="auto",
                 stream=True,
@@ -93,6 +97,10 @@ async def stream_response(
             assistant_content: list[str] = []
 
             async for chunk in response:
+                # Algunos proveedores envían fragmentos sin choices (filtros de
+                # contenido en Azure, estadísticas de uso)
+                if not chunk.choices:
+                    continue
                 delta = chunk.choices[0].delta
                 if delta.content:
                     assistant_content.append(delta.content)
