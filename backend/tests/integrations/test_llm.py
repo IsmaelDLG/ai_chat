@@ -397,3 +397,29 @@ async def test_output_limit_uses_configured_parameter(param, other):
     for call in create.await_args_list:
         assert call.kwargs[param] == 123
         assert other not in call.kwargs
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stream", [False, True])
+async def test_provider_failure_is_logged_without_error_text(caplog, stream):
+    error = RuntimeError("private prompt")
+    error.status_code = 429
+    messages = [{"role": "user", "content": "Hi"}]
+
+    with (
+        patch.object(
+            chat.client.chat.completions, "create", new=AsyncMock(side_effect=error)
+        ),
+        pytest.raises(LLMNotAvailableError),
+    ):
+        if stream:
+            async for _ in chat.stream_response(messages):
+                pass
+        else:
+            await chat.generate_response(messages)
+
+    (record,) = [r for r in caplog.records if r.name == chat.logger.name]
+    assert record.event_name == "llm.request.failed"
+    assert record.status_code == 429
+    assert record.reason == "RuntimeError"
+    assert "private prompt" not in caplog.text

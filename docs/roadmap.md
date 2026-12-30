@@ -214,19 +214,19 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 
 ### Tareas previstas
 
-- [ ] Crear resource group
+- [x] Crear resource group
 - [x] Elegir servicio de ejecución para la aplicación (Container Apps, ver [infraestructura](azure-infrastructure.md))
 - [x] Definir la infraestructura en Bicep (`infra/`)
-- [ ] Forzar HTTPS en Azure y configurar TLS/certificado en el servicio de entrada.
-- [ ] Configurar variables de producción: URLs HTTPS y `AUTH_COOKIE_SECURE=true`.
-- [ ] Configurar y verificar las IPs de proxy de confianza (`FORWARDED_ALLOW_IPS`) para el servicio Azure elegido.
-- [ ] Definir `TRUSTED_PROXY_CIDR` en nginx con la red del ingress, y no exponer el backend a internet.
+- [x] Forzar HTTPS en Azure y configurar TLS/certificado en el servicio de entrada.
+- [x] Configurar variables de producción: URLs HTTPS y `AUTH_COOKIE_SECURE=true`.
+- [x] Configurar y verificar las IPs de proxy de confianza (`FORWARDED_ALLOW_IPS`) para el servicio Azure elegido.
+- [x] Definir `TRUSTED_PROXY_CIDR` en nginx con la red del ingress, y no exponer el backend a internet.
 - [ ] Elegir un LLM accesible desde Azure (el Ollama de la red local no lo es; no publicarlo sin autenticación) y ponerle un tope de gasto.
-- [ ] Desplegar backend en Azure
-- [ ] Configurar variables y secretos
-- [ ] Configurar base de datos gestionada
+- [x] Desplegar backend en Azure
+- [x] Configurar variables y secretos
+- [x] Configurar base de datos gestionada
 - [x] Implementar TLS con validación de certificado para PostgreSQL (`DB_SSL_VERIFY=true`).
-- [ ] Activar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
+- [x] Activar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
 - [x] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
 - [ ] Configurar Azure Monitor/Application Insights: recolección de logs, retención,
   RBAC y alertas operativas

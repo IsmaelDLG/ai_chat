@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from typing import Any
 
@@ -7,6 +8,7 @@ from app.integrations.llm.client import client
 from app.integrations.llm.tools import WEB_SEARCH_TOOL, execute_tool
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 # Función que consume cuota de búsqueda y devuelve False si ya no queda
 SearchGuard = Callable[[], Awaitable[bool]]
@@ -15,6 +17,18 @@ SEARCH_LIMIT_MESSAGE = (
     "Web search limit reached. Answer with the information you already have and "
     "tell the user that web search is temporarily unavailable."
 )
+
+
+def _log_failure(exc: Exception) -> None:
+    # Solo el tipo y el código HTTP: el texto del error puede incluir el prompt
+    logger.error(
+        "llm_request_failed",
+        extra={
+            "event_name": "llm.request.failed",
+            "reason": type(exc).__name__,
+            "status_code": getattr(exc, "status_code", None),
+        },
+    )
 
 
 def _output_limit() -> dict[str, Any]:
@@ -75,6 +89,7 @@ async def generate_response(
     except LLMNotAvailableError:
         raise
     except Exception as exc:
+        _log_failure(exc)
         raise LLMNotAvailableError() from exc
 
 
@@ -168,4 +183,5 @@ async def stream_response(
     except LLMNotAvailableError:
         raise
     except Exception as exc:
+        _log_failure(exc)
         raise LLMNotAvailableError() from exc
