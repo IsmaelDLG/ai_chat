@@ -240,7 +240,8 @@ La aplicación está publicada en Azure Container Apps con PostgreSQL gestionado
 ### Pendiente para más adelante
 
 - [ ] Antes de que termine la prueba gratuita de Azure: pasar a pago por uso o exportar las conversaciones.
-- [ ] Confirmar en producción la búsqueda web y las respuestas largas (el ingress corta a los 240 segundos).
+- [x] Confirmar en producción la búsqueda web.
+- [ ] Confirmar en producción las respuestas largas (el ingress corta a los 240 segundos).
 - [ ] Usar en la aplicación un usuario de PostgreSQL con menos permisos que el administrador.
 - [ ] Pasar a un modelo de pago si los gratuitos fallan o se quedan cortos.
 
