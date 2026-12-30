@@ -215,7 +215,8 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 ### Tareas previstas
 
 - [ ] Crear resource group
-- [ ] Elegir servicio de ejecución para la aplicación
+- [x] Elegir servicio de ejecución para la aplicación (Container Apps, ver [infraestructura](azure-infrastructure.md))
+- [x] Definir la infraestructura en Bicep (`infra/`)
 - [ ] Forzar HTTPS en Azure y configurar TLS/certificado en el servicio de entrada.
 - [ ] Configurar variables de producción: URLs HTTPS y `AUTH_COOKIE_SECURE=true`.
 - [ ] Configurar y verificar las IPs de proxy de confianza (`FORWARDED_ALLOW_IPS`) para el servicio Azure elegido.

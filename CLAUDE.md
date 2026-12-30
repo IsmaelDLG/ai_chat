@@ -75,6 +75,10 @@ GitHub OAuth with a DB-backed session in an HttpOnly cookie (`api/routes/auth.py
 
 See `docs/usage-limits.md`. Every endpoint that calls the LLM must declare `dependencies=[Depends(limit_llm_usage(UsageKind...))]` (`api/deps.py`): it enforces DB-backed quotas (`usage_events`, `services/usage.py`) and a per-process concurrency cap, raising `UsageLimitExceededError` → 429 with `Retry-After`. Services call `release_connection()` before awaiting the LLM so slow responses don't hold DB connections. Per-IP limits live in nginx, so the backend must not be publicly reachable.
 
+### Azure
+
+`infra/main.bicep` defines the Azure resources (Container Apps + PostgreSQL Flexible Server); see `docs/azure-infrastructure.md`. nginx and the backend are two containers of the same Container App and talk over localhost. New backend settings needed in production must be added there. Validate with `az bicep lint --file infra/main.bicep`.
+
 ### Logging
 
 Structured JSON logs to stdout (`app/core/logging.py`); a middleware in `main.py` attaches a request ID (`X-Request-ID`) and logs route templates. Follow `docs/backend-logging.md`: log via `extra={"event_name": ..., "request_id": ...}`, and never log prompts/responses, cookies, tokens, OAuth params, SQL params, or query strings.
