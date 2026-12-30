@@ -228,10 +228,10 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 - [x] Implementar TLS con validación de certificado para PostgreSQL (`DB_SSL_VERIFY=true`).
 - [x] Activar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
 - [x] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
-- [ ] Configurar Azure Monitor/Application Insights: recolección de logs, retención,
+- [x] Configurar Azure Monitor/Application Insights: recolección de logs, retención,
   RBAC y alertas operativas
-- [ ] Comprobar disponibilidad de la aplicación desplegada
-- [ ] Conectar CI/CD con Azure
+- [x] Comprobar disponibilidad de la aplicación desplegada
+- [x] Conectar CI/CD con Azure
 
 ### Opciones técnicas
 
@@ -262,7 +262,7 @@ El MVP del proyecto se considerará completo cuando:
 - [x] Tests básicos pasando
 - [x] Docker Compose preparado
 - [x] CI/CD básico activo
-- [ ] Aplicación desplegada en Azure
+- [x] Aplicación desplegada en Azure
 
 ---
 

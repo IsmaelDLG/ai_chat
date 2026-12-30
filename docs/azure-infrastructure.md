@@ -65,6 +65,39 @@ Para cambiar solo el modelo, sin volver a introducir los secretos (el siguiente 
 az containerapp update --resource-group ai-chat-rg --name ai-chat --container-name backend --set-env-vars LLM_MODEL=<modelo>
 ```
 
+## Despliegue automático
+
+Cada merge en `master` despliega solo: el job `deploy` de la CI ejecuta `infra/update_images.py` cuando los tests, Bicep y las imágenes han terminado bien.
+
+- Cambia **solo las imágenes**. Los cambios en `infra/*.bicep`, variables o secretos se siguen aplicando a mano.
+- Espera a que la versión nueva esté sana y comprueba la web y la API. Si no arranca, Azure mantiene la anterior y el job falla.
+- **Entra en Azure sin contraseñas (OIDC)**, con la identidad `ai-chat-github`, que solo acepta la rama `master` de este repositorio y solo puede gestionar la Container App. Ese permiso incluye leer los secretos de la aplicación, así que quien pueda escribir en `master` puede llegar a ellos.
+- Las migraciones se ejecutan al arrancar y no se deshacen al volver atrás: deben ser compatibles con la versión anterior.
+
+Para volver a una versión anterior: `python infra/update_images.py <sha>`.
+
+La identidad y las alertas están en `infra/operations.bicep`, que no necesita secretos:
+
+```powershell
+az deployment group create --resource-group ai-chat-rg --template-file infra/operations.bicep --parameters alertEmail=<correo>
+```
+
+Los identificadores que usa GitHub (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) son variables del repositorio, no secretos. Si se recrea la identidad, hay que actualizar `AZURE_CLIENT_ID`. Si el repositorio cambia de dueño o se recrea, hay que actualizar `githubSubject`.
+
+## Alertas
+
+Llegan por correo y avisan también cuando se resuelven. Cuestan unos 0,50 €/mes, casi todo por la búsqueda en los logs.
+
+| Alerta | Salta cuando |
+| --- | --- |
+| `ai-chat-errores-5xx` | Más de 5 respuestas 5xx en 15 minutos |
+| `ai-chat-reinicios` | Un contenedor se reinicia más de 2 veces |
+| `ai-chat-bd-caida` | PostgreSQL no responde |
+| `ai-chat-bd-disco` | El disco de PostgreSQL supera el 80 % |
+| `ai-chat-errores-log` | Más de 5 errores del backend en 15 minutos. Cubre los fallos del LLM, que en streaming devuelven estado 200 |
+
+No hay comprobación periódica de disponibilidad: cada visita encendería la aplicación, que se apaga sin tráfico.
+
 ## Si falla el LLM
 
 El evento `llm.request.failed` de los logs lleva el código HTTP del proveedor: 401 (clave), 402 (sin saldo), 404 (modelo no disponible), 429 (límite o modelo saturado). En Log Analytics:

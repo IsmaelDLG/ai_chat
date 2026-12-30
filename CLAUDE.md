@@ -77,7 +77,7 @@ See `docs/usage-limits.md`. Every endpoint that calls the LLM must declare `depe
 
 ### Azure
 
-`infra/main.bicep` defines the Azure resources (Container Apps + PostgreSQL Flexible Server); see `docs/azure-infrastructure.md`. nginx and the backend are two containers of the same Container App and talk over localhost. New backend settings needed in production must be added there. Validate with `az bicep lint --file infra/main.bicep`.
+`infra/main.bicep` defines the Azure resources (Container Apps + PostgreSQL Flexible Server); see `docs/azure-infrastructure.md`. nginx and the backend are two containers of the same Container App and talk over localhost. New backend settings needed in production must be added there. Validate with `az bicep lint --file infra/main.bicep`. Pushes to master auto-deploy the new images (CI `deploy` job → `infra/update_images.py`, OIDC); Bicep and settings changes are applied manually. Migrations run on startup, so keep them backward compatible. Deploy identity and alerts are in `infra/operations.bicep`.
 
 ### Logging
 
