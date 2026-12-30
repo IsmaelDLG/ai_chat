@@ -4,6 +4,8 @@
 
 A personal, single-user AI chat: a FastAPI backend and a React frontend that talk to any OpenAI-compatible LLM (Ollama locally, or a hosted provider). It runs with Docker Compose and deploys to Azure from GitHub Actions.
 
+![Demo: signing in, asking a question and watching the answer stream with highlighted code](docs/demo.gif)
+
 ## Features
 
 - Persistent conversations with generated titles and streaming responses
