@@ -46,25 +46,38 @@ az bicep lint --file infra/main.bicep
 
 ## Desplegar
 
-Con las variables definidas en la terminal. **Crea recursos que consumen crédito:**
+La primera vez hay que crear el resource group (`az group create --name ai-chat-rg --location spaincentral`) y una OAuth App de GitHub con URLs provisionales. **El despliegue crea recursos que consumen crédito:**
 
 ```powershell
-az group create --name ai-chat-rg --location spaincentral
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/deploy.ps1
 ```
+
+- Pide la clave del LLM y las credenciales de la OAuth App, sin guardarlas, y usa la última imagen de `master`.
+- Genera una contraseña de PostgreSQL nueva en cada despliegue y la actualiza a la vez en la aplicación.
+- Toma `GITHUB_AUTHORIZED_USER_ID` de `backend/.env`.
+- `-SoloValidar` comprueba la plantilla contra Azure sin crear nada.
+
+Al terminar, copiar `url` y `callbackGitHub` en la OAuth App.
+
+Para cambiar solo el modelo, sin volver a introducir los secretos (el siguiente despliegue con el script usará su valor de `-LlmModel`):
 
 ```powershell
-az deployment group what-if --resource-group ai-chat-rg --parameters infra/main.bicepparam
+az containerapp update --resource-group ai-chat-rg --name ai-chat --container-name backend --set-env-vars LLM_MODEL=<modelo>
 ```
 
-```powershell
-az deployment group create --resource-group ai-chat-rg --parameters infra/main.bicepparam
-```
+## Si falla el LLM
 
-El segundo comando solo muestra los cambios previstos. Al terminar el tercero, registrar el valor de salida `githubCallbackUrl` en la OAuth App de GitHub.
+El evento `llm.request.failed` de los logs lleva el código HTTP del proveedor: 401 (clave), 402 (sin saldo), 404 (modelo no disponible), 429 (límite o modelo saturado). En Log Analytics:
+
+```kusto
+ContainerAppConsoleLogs_CL
+| where ContainerName_s == "backend" and Log_s has "llm.request.failed"
+| sort by TimeGenerated desc
+```
 
 ## Comprobar en el primer despliegue
 
-- [ ] `TRUSTED_PROXY_CIDR`: el access log de nginx muestra la IP del visitante. Si muestra una `100.x`, o todas las peticiones comparten IP, ajustar `trustedProxyCidr`. Mientras no coincida, todos los visitantes comparten el límite por IP.
-- [ ] La conexión con PostgreSQL funciona con `DB_SSL_VERIFY=true`.
+- [x] `TRUSTED_PROXY_CIDR`: el access log de nginx muestra la IP del visitante. Si muestra una `100.x`, o todas las peticiones comparten IP, ajustar `trustedProxyCidr`. Mientras no coincida, todos los visitantes comparten el límite por IP.
+- [x] La conexión con PostgreSQL funciona con `DB_SSL_VERIFY=true`.
 - [ ] Las respuestas largas no superan los 240 segundos que permite el ingress.
 - [ ] El resto de la [lista de verificación](azure-deployment-context.md#deployment-verification-checklist).
