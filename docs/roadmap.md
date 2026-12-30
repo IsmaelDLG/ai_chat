@@ -224,8 +224,9 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 - [ ] Desplegar backend en Azure
 - [ ] Configurar variables y secretos
 - [ ] Configurar base de datos gestionada
-- [ ] Configurar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
-- [ ] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
+- [x] Implementar TLS con validación de certificado para PostgreSQL (`DB_SSL_VERIFY=true`).
+- [ ] Activar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
+- [x] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
 - [ ] Configurar Azure Monitor/Application Insights: recolección de logs, retención,
   RBAC y alertas operativas
 - [ ] Comprobar disponibilidad de la aplicación desplegada

@@ -2,23 +2,14 @@ from logging.config import fileConfig
 import asyncio
 
 from sqlalchemy import pool
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import create_async_engine
 from alembic import context
 
-from app.core.config import get_settings
-from app.dataaccess.db import Base
+from app.dataaccess.db import CONNECT_ARGS, DATABASE_URL, Base
 
 import app.dataaccess.models
 
-settings = get_settings()
-
 config = context.config
-
-# Establece la URL de asyncpg directamente
-config.set_main_option(
-    "sqlalchemy.url",
-    f"postgresql+asyncpg://{settings.db_user}:{settings.db_password}@{settings.db_host}/{settings.db_name}",
-)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -38,10 +29,8 @@ def do_run_migrations(connection):
 
 
 def run_migrations_offline() -> None:
-    # Usamos la misma URL pero síncrona/limpia si ejecutas offline
-    url = f"postgresql://{settings.db_user}:{settings.db_password}@{settings.db_host}/{settings.db_name}"
     context.configure(
-        url=url,
+        url=DATABASE_URL,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -52,14 +41,10 @@ def run_migrations_offline() -> None:
 
 
 async def run_async_migrations():
-    # Creamos el engine pasando la configuración explícita
-    configuration = config.get_section(config.config_ini_section, {})
-    configuration["sqlalchemy.url"] = config.get_main_option("sqlalchemy.url")
-
-    connectable = async_engine_from_config(
-        configuration,
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
+    # Misma URL y mismo TLS que la aplicación, sin pasar por alembic.ini (su
+    # formato interpreta los % de la contraseña)
+    connectable = create_async_engine(
+        DATABASE_URL, connect_args=CONNECT_ARGS, poolclass=pool.NullPool
     )
 
     async with connectable.connect() as connection:

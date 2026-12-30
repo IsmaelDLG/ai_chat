@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # Topes de coste por petición al LLM
     llm_timeout_seconds: float = Field(default=120, gt=0)
     llm_max_output_tokens: int = Field(default=8192, gt=0)
+    # Nombre del parámetro que limita la salida: los modelos de razonamiento de
+    # OpenAI/Azure rechazan max_tokens y exigen max_completion_tokens
+    llm_max_tokens_param: Literal["max_tokens", "max_completion_tokens"] = "max_tokens"
     llm_max_history_chars: int = Field(default=60000, gt=0)
 
     # Cuotas de uso (ventanas móviles de un minuto y de 24 horas)
@@ -34,6 +37,8 @@ class Settings(BaseSettings):
     db_password: str
     db_host: str
     db_name: str
+    # Exige TLS y valida el certificado del servidor (PostgreSQL gestionado)
+    db_ssl_verify: bool = False
 
     github_client_id: str | None = None
     github_client_secret: str | None = None

@@ -29,6 +29,7 @@ Variables de entorno, con sus valores por defecto:
 | `WEB_SEARCH_MAX_PER_DAY` | 200 | Búsquedas web en 24 horas |
 | `LLM_TIMEOUT_SECONDS` | 120 | Espera máxima sin recibir datos del LLM (con 1 reintento) |
 | `LLM_MAX_OUTPUT_TOKENS` | 8192 | Tokens por llamada al LLM (incluye el razonamiento del modelo) |
+| `LLM_MAX_TOKENS_PARAM` | `max_tokens` | Parámetro con el que se envía el tope anterior; `max_completion_tokens` para modelos de razonamiento de OpenAI/Azure |
 | `LLM_MAX_HISTORY_CHARS` | 60000 | Historial enviado al LLM; se descartan los mensajes más antiguos |
 
 - Los títulos automáticos tienen su propia cuenta, con los mismos límites que las respuestas.
