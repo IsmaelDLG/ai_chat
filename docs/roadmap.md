@@ -1,10 +1,13 @@
 # AI Chat — Roadmap y estado del proyecto
 
+> **Estado:** milestones 1 a 14 completados. Todo lo que falta por hacer está en el
+> [Milestone 15 — Pendiente](#milestone-15--pendiente).
+
 ## Resumen general
 
 Este repositorio está orientado a construir un chat de IA full-stack con una base sólida en backend, una interfaz ligera en frontend y una evolución gradual hacia una aplicación más robusta en producción.
 
-La estrategia actual es clara: primero validar la funcionalidad real del sistema, después añadir persistencia, streaming, contenedores, integración con IA y finalmente automatización y despliegue cloud.
+La estrategia ha sido primero validar la funcionalidad real del sistema, después añadir persistencia, streaming, contenedores, integración con IA y finalmente automatización y despliegue cloud.
 
 La arquitectura actual del proyecto se compone de:
 
@@ -17,7 +20,7 @@ La arquitectura actual del proyecto se compone de:
 
 ---
 
-## Milestones completados: resumen histórico
+## Milestones completados
 
 ### Milestone 1 — Base del backend
 
@@ -146,13 +149,13 @@ Esto permitió ejecutar el proyecto completo de forma reproducible y simplificó
 
 ---
 
-## Milestone 9 — Web Search
+## Milestone 9 — Web Search (completado)
 
 Se añadieron tool_calls (web_search) con DDGS para que el modelo pueda consultar en internet, tanto en mensajes normales como en streaming.
 
 ---
 
-## Milestone 10 — CI/CD
+## Milestone 10 — CI/CD (completado)
 
 Se han creado workflow para validar los cambios y publicar las imagenes de forma autmática.
 También se ha añadido el release drafter para poder generar las release-notes a partir de los commits/prs automaticamente.
@@ -165,7 +168,7 @@ También se ha añadido el release drafter para poder generar las release-notes 
 
 Antes de publicar la aplicación en internet hay que securizarla y implementar mecanismos de control para protegerla de usos indebidos.
 
-### Tareas previstas
+### Tareas realizadas
 
 - [x] Implementar autenticación y autorización con Github.
 - [x] Proteger endpoints de la aplicación con la autorización.
@@ -177,13 +180,13 @@ Antes de publicar la aplicación en internet hay que securizarla y implementar m
 
 --- 
 
-## Milestone 12 - Mejoras frontend
+## Milestone 12 — Mejoras frontend (completado)
 
 ### Objetivo
 
 Alinear el frontend con los cambios de securización del backend y otras correcciones importantes.
 
-### Tareas previstas
+### Tareas realizadas
 
 - [x] Añadir login, logout y gestión de sesión
 - [x] Renderizado de markdown de los mensajes (`react-markdown` + `remark-gfm`, sin HTML crudo)
@@ -192,10 +195,10 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 - [x] HTTPS, cookies, CORS y CSRF
 - [x] Sustituir URLs `localhost` de API/SSE por configuración de producción y enviar credenciales en streaming.
 - [x] Eliminar secretos y quitar persistencia del navegador si hay.
-- [x] CSP, auditoria de dependencias (`npm audit --audit-level=high` en la CI; quedan 2 avisos moderados de `@tailwindcss/typography` aceptados)
+- [x] CSP, auditoria de dependencias (`npm audit --audit-level=high` en la CI)
 - [x] Configuración de producción (nginx, ver `docs/frontend-production.md`)
 
-### Mejoras de interfaz pendientes
+### Mejoras de interfaz
 
 - [x] Resaltado de sintaxis y botón "copiar" en los bloques de código
 - [x] Mostrar los errores al usuario (avisos en pantalla) en lugar de solo en la consola
@@ -212,7 +215,7 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 
 Desplegar la aplicación de forma accesible desde Internet y preparar la infraestructura base para un entorno real.
 
-### Tareas previstas
+### Tareas realizadas
 
 - [x] Crear resource group
 - [x] Elegir servicio de ejecución para la aplicación (Container Apps, ver [infraestructura](azure-infrastructure.md))
@@ -221,7 +224,7 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 - [x] Configurar variables de producción: URLs HTTPS y `AUTH_COOKIE_SECURE=true`.
 - [x] Configurar y verificar las IPs de proxy de confianza (`FORWARDED_ALLOW_IPS`) para el servicio Azure elegido.
 - [x] Definir `TRUSTED_PROXY_CIDR` en nginx con la red del ingress, y no exponer el backend a internet.
-- [x] Elegir un LLM accesible desde Azure: OpenRouter, por ahora con modelos gratuitos (`openrouter/free`). El tope de gasto se fija en la propia clave.
+- [x] Elegir un LLM accesible desde Azure: OpenRouter, con modelos gratuitos (`openrouter/free`). El tope de gasto se fija en la propia clave.
 - [x] Desplegar backend en Azure
 - [x] Configurar variables y secretos
 - [x] Configurar base de datos gestionada
@@ -229,27 +232,30 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 - [x] Activar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
 - [x] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
 - [x] Configurar Azure Monitor: logs en Log Analytics con 30 días de retención, alertas por
-  correo y presupuesto mensual (sin Application Insights, no hace falta por ahora)
-- [x] Comprobar disponibilidad de la aplicación desplegada
+  correo y presupuesto mensual
+- [x] Comprobar en producción el login, el chat y la búsqueda web
 - [x] Conectar CI/CD con Azure: cada merge en `master` se despliega solo, sin contraseñas (OIDC)
 
 ### Resultado
 
 La aplicación está publicada en Azure Container Apps con PostgreSQL gestionado. Decisiones, costes y comandos en [infraestructura en Azure](azure-infrastructure.md).
 
-### Pendiente para más adelante
+---
 
-- [ ] Antes de que termine la prueba gratuita de Azure: pasar a pago por uso o exportar las conversaciones.
-- [x] Confirmar en producción la búsqueda web.
-- [ ] Confirmar en producción las respuestas largas (el ingress corta a los 240 segundos).
-- [ ] Usar en la aplicación un usuario de PostgreSQL con menos permisos que el administrador.
-- [ ] Pasar a un modelo de pago si los gratuitos fallan o se quedan cortos.
+## Milestone 14 — Límites de uso y protección contra abuso (completado)
+
+### Objetivo
+
+Limitar el uso de la API y del LLM para evitar abusos y gastos inesperados.
+
+### Tareas realizadas
+
+- [x] Implementar rate limiting para proteger la API y sus endpoints públicos (por IP, en nginx).
+- [x] Definir e implementar límites de uso para el chat/LLM y el web_search ([guía](usage-limits.md)).
 
 ---
 
-## Definition of Done — Proyecto MVP
-
-El MVP del proyecto se considerará completo cuando:
+## Definition of Done — Proyecto MVP (cumplida)
 
 - [x] FastAPI funcionando correctamente
 - [x] `GET /health` operativo
@@ -266,15 +272,21 @@ El MVP del proyecto se considerará completo cuando:
 
 ---
 
-## Milestone 14 — Límites de uso y protección contra abuso
+## Milestone 15 — Pendiente
 
-### Objetivo
+Única lista de tareas por hacer del proyecto.
 
-Preparar la aplicación antes de abrirla a más usuarios o al público. Este milestone no
-bloquea un despliegue personal protegido por la allowlist.
+### Con fecha límite
 
-### Tareas previstas
+- [ ] Antes de que termine la prueba gratuita de Azure: pasar a pago por uso o exportar las conversaciones. Si no, Azure desactiva la aplicación y la base de datos.
 
-- [x] Implementar rate limiting para proteger la API y sus endpoints públicos (por IP, en nginx).
-- [x] Definir e implementar límites de uso para el chat/LLM y el web_search ([guía](usage-limits.md)).
-- [ ] Cuotas por usuario, si algún día se admite más de una cuenta.
+### Mejoras
+
+- [ ] Usar en la aplicación un usuario de PostgreSQL con menos permisos que el administrador.
+- [ ] Confirmar en producción que las respuestas largas no superan los 240 segundos que permite el ingress.
+
+### Solo si hace falta
+
+- [ ] Pasar a un modelo de pago si los gratuitos fallan o se quedan cortos.
+- [ ] Cuotas por usuario, si se admite más de una cuenta.
+- [ ] Revisar los 2 avisos moderados de `npm audit` en `@tailwindcss/typography` cuando haya corrección.
