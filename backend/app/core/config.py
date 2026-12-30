@@ -18,6 +18,18 @@ class Settings(BaseSettings):
     web_search_max_results: int = 5
     llm_max_tool_calls: int = 3
 
+    # Topes de coste por petición al LLM
+    llm_timeout_seconds: float = Field(default=120, gt=0)
+    llm_max_output_tokens: int = Field(default=8192, gt=0)
+    llm_max_history_chars: int = Field(default=60000, gt=0)
+
+    # Cuotas de uso (ventanas móviles de un minuto y de 24 horas)
+    llm_max_requests_per_minute: int = Field(default=10, gt=0)
+    llm_max_requests_per_day: int = Field(default=200, gt=0)
+    llm_max_concurrent_requests: int = Field(default=2, gt=0)
+    web_search_max_per_minute: int = Field(default=20, gt=0)
+    web_search_max_per_day: int = Field(default=200, gt=0)
+
     db_user: str
     db_password: str
     db_host: str
@@ -58,6 +70,11 @@ class Settings(BaseSettings):
         if callback_origin and callback_origin not in origins:
             origins.append(callback_origin)
         return origins
+
+    @property
+    def docs_enabled(self) -> bool:
+        """Swagger y el esquema OpenAPI solo se publican en desarrollo."""
+        return self.environment.lower() == "development"
 
     @property
     def secure_cookies(self) -> bool:

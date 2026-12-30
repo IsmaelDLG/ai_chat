@@ -328,3 +328,16 @@ async def test_generate_response_without_tools_omits_tool_arguments():
     assert result == "Title"
     assert "tools" not in create.await_args.kwargs
     assert "tool_choice" not in create.await_args.kwargs
+
+
+@pytest.mark.asyncio
+async def test_tool_is_not_executed_without_search_quota():
+    with patch(
+        "app.integrations.llm.chat.execute_tool", new=AsyncMock(return_value="[]")
+    ) as execute:
+        denied = await chat._run_tool("web_search", "{}", AsyncMock(return_value=False))
+        allowed = await chat._run_tool("web_search", "{}", AsyncMock(return_value=True))
+
+    assert denied == chat.SEARCH_LIMIT_MESSAGE
+    assert allowed == "[]"
+    execute.assert_awaited_once()

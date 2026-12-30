@@ -42,3 +42,12 @@ class LLMNotAvailableError(Exception):
 
     def __init__(self):
         super().__init__("Service unavailable, please try again later.")
+
+
+class UsageLimitExceededError(Exception):
+    """Thrown when a usage quota or the concurrency limit is reached"""
+
+    def __init__(self, reason: str, retry_after: int):
+        self.reason = reason
+        self.retry_after = retry_after
+        super().__init__("Usage limit reached, please try again later.")

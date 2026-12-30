@@ -1,5 +1,12 @@
 services:
+  # Solo se publica nginx: la BD y el backend quedan en la red interna
+  db:
+    ports: !reset []
+
   backend:
+    ports: !reset []
+    # Usar el código de la imagen, no el de la carpeta local
+    volumes: !reset []
     environment:
       ENVIRONMENT: production
       AUTH_COOKIE_SECURE: "true"

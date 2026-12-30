@@ -219,6 +219,8 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 - [ ] Forzar HTTPS en Azure y configurar TLS/certificado en el servicio de entrada.
 - [ ] Configurar variables de producción: URLs HTTPS y `AUTH_COOKIE_SECURE=true`.
 - [ ] Configurar y verificar las IPs de proxy de confianza (`FORWARDED_ALLOW_IPS`) para el servicio Azure elegido.
+- [ ] Definir `TRUSTED_PROXY_CIDR` en nginx con la red del ingress, y no exponer el backend a internet.
+- [ ] Elegir un LLM accesible desde Azure (el Ollama de la red local no lo es; no publicarlo sin autenticación) y ponerle un tope de gasto.
 - [ ] Desplegar backend en Azure
 - [ ] Configurar variables y secretos
 - [ ] Configurar base de datos gestionada
@@ -271,5 +273,6 @@ bloquea un despliegue personal protegido por la allowlist.
 
 ### Tareas previstas
 
-- [ ] Implementar rate limiting para proteger la API y sus endpoints públicos.
-- [ ] Definir e implementar límites de uso para el chat/LLM y el web_search.
+- [x] Implementar rate limiting para proteger la API y sus endpoints públicos (por IP, en nginx).
+- [x] Definir e implementar límites de uso para el chat/LLM y el web_search ([guía](usage-limits.md)).
+- [ ] Cuotas por usuario, si algún día se admite más de una cuenta.

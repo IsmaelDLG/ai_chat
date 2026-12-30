@@ -33,6 +33,23 @@ async def get_github_http_client() -> AsyncIterator[httpx2.AsyncClient]:
         yield client
 
 
+def delete_oauth_cookies(response: Response, settings: Settings) -> None:
+    response.delete_cookie(
+        OAUTH_STATE_COOKIE,
+        path="/",
+        secure=settings.secure_cookies,
+        httponly=True,
+        samesite="lax",
+    )
+    response.delete_cookie(
+        OAUTH_RETURN_COOKIE,
+        path="/",
+        secure=settings.secure_cookies,
+        httponly=True,
+        samesite="lax",
+    )
+
+
 def callback_error_response(
     request: Request,
     settings: Settings,
@@ -49,20 +66,7 @@ def callback_error_response(
         },
     )
     response = JSONResponse({"detail": detail}, status_code=status_code)
-    response.delete_cookie(
-        OAUTH_STATE_COOKIE,
-        path="/",
-        secure=settings.secure_cookies,
-        httponly=True,
-        samesite="lax",
-    )
-    response.delete_cookie(
-        OAUTH_RETURN_COOKIE,
-        path="/",
-        secure=settings.secure_cookies,
-        httponly=True,
-        samesite="lax",
-    )
+    delete_oauth_cookies(response, settings)
     return response
 
 
@@ -145,7 +149,11 @@ async def github_callback(
             "Invalid or missing OAuth state.",
             "missing_state_cookie",
         )
-    if not secrets.compare_digest(state, expected_state):
+    if not secrets.compare_digest(
+        # En bytes: con str, compare_digest falla si hay caracteres no ASCII
+        state.encode("utf-8"),
+        expected_state.encode("utf-8"),
+    ):
         return callback_error_response(
             request,
             settings,
@@ -249,6 +257,24 @@ async def github_callback(
             "invalid_user_identity",
         )
 
+    # Solo se crean sesiones para la cuenta permitida: así una cuenta ajena no
+    # puede llenar la tabla de sesiones
+    if github_user_id != settings.github_authorized_user_id:
+        logger.warning(
+            "oauth_login_denied",
+            extra={
+                "event_name": "auth.oauth.denied",
+                "request_id": getattr(request.state, "request_id", None),
+                "reason": "not_allowlisted",
+            },
+        )
+        response = RedirectResponse(
+            f"{settings.frontend_url.rstrip('/')}/?auth_error=unauthorized",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+        delete_oauth_cookies(response, settings)
+        return response
+
     session_token = await service.create_session(github_user_id, github_username)
     logger.info(
         "oauth_login_succeeded",
@@ -260,20 +286,7 @@ async def github_callback(
     )
     redirect_url = "/docs" if return_to == "swagger" else settings.frontend_url
     response = RedirectResponse(redirect_url, status_code=status.HTTP_303_SEE_OTHER)
-    response.delete_cookie(
-        OAUTH_STATE_COOKIE,
-        path="/",
-        secure=settings.secure_cookies,
-        httponly=True,
-        samesite="lax",
-    )
-    response.delete_cookie(
-        OAUTH_RETURN_COOKIE,
-        path="/",
-        secure=settings.secure_cookies,
-        httponly=True,
-        samesite="lax",
-    )
+    delete_oauth_cookies(response, settings)
     response.set_cookie(
         settings.auth_session_cookie_name,
         session_token,

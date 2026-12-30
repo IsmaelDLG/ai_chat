@@ -7,6 +7,7 @@ import pytest
 from app.models.conversation import ConversationCreateDTO as requestDTO
 from app.models.conversation import ConversationDTO as responseDTO
 from app.models.message import MessageDTO
+from app.dataaccess.repositories.message import MessageRepository
 from app.services.conversation import (
     TITLE_MAX_LENGTH,
     ConversationService,
@@ -119,7 +120,7 @@ async def test_generate_title_saves_clean_title_without_tools():
     mock_conv_repository = MagicMock()
     mock_conv_repository.get_by_id = AsyncMock(return_value=conversation)
     mock_conv_repository.update_title = AsyncMock()
-    mock_msg_repository = MagicMock()
+    mock_msg_repository = MagicMock(spec=MessageRepository)
     mock_msg_repository.get_by_conversation_id = AsyncMock(return_value=history)
 
     service = ConversationService(mock_conv_repository, mock_msg_repository)

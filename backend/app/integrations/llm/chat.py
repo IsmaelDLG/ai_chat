@@ -1,4 +1,4 @@
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from typing import Any
 
 from app.core.config import get_settings
@@ -8,9 +8,26 @@ from app.integrations.llm.tools import WEB_SEARCH_TOOL, execute_tool
 
 settings = get_settings()
 
+# Función que consume cuota de búsqueda y devuelve False si ya no queda
+SearchGuard = Callable[[], Awaitable[bool]]
+
+SEARCH_LIMIT_MESSAGE = (
+    "Web search limit reached. Answer with the information you already have and "
+    "tell the user that web search is temporarily unavailable."
+)
+
+
+async def _run_tool(name: str, arguments: str, allow_search: SearchGuard | None) -> str:
+    # Sin cuota no se corta la respuesta: se avisa al modelo para que siga sin buscar
+    if allow_search is not None and not await allow_search():
+        return SEARCH_LIMIT_MESSAGE
+    return await execute_tool(name, arguments)
+
 
 async def generate_response(
-    messages: list[dict[str, Any]], use_tools: bool = True
+    messages: list[dict[str, Any]],
+    use_tools: bool = True,
+    allow_search: SearchGuard | None = None,
 ) -> str:
     # Sin herramientas (p. ej. al generar títulos) no se ofrece web_search al modelo
     tool_kwargs: dict[str, Any] = (
@@ -21,6 +38,7 @@ async def generate_response(
             response = await client.chat.completions.create(
                 model=settings.llm_model,
                 messages=messages,
+                max_tokens=settings.llm_max_output_tokens,
                 **tool_kwargs,
             )
 
@@ -35,9 +53,10 @@ async def generate_response(
             messages.append(assistant_message.model_dump(exclude_none=True))
 
             for tool_call in assistant_message.tool_calls:
-                result = await execute_tool(
+                result = await _run_tool(
                     tool_call.function.name,
                     tool_call.function.arguments,
+                    allow_search,
                 )
                 messages.append(
                     {
@@ -57,12 +76,14 @@ async def generate_response(
 
 async def stream_response(
     messages: list[dict[str, Any]],
+    allow_search: SearchGuard | None = None,
 ) -> AsyncGenerator[str, None]:
     try:
         for tool_round in range(settings.llm_max_tool_calls + 1):
             response = await client.chat.completions.create(
                 model=settings.llm_model,
                 messages=messages,
+                max_tokens=settings.llm_max_output_tokens,
                 tools=[WEB_SEARCH_TOOL],
                 tool_choice="auto",
                 stream=True,
@@ -122,9 +143,10 @@ async def stream_response(
             )
 
             for tool_call in assistant_tool_calls:
-                result = await execute_tool(
+                result = await _run_tool(
                     tool_call["function"]["name"],
                     tool_call["function"]["arguments"],
+                    allow_search,
                 )
                 messages.append(
                     {

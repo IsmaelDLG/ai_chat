@@ -14,7 +14,9 @@ from app.core.exceptions import (
 )
 from app.models.conversation import ConversationDTO
 from app.models.message import MessageCreateFullDTO, MessageDTO, Role
+from app.dataaccess.repositories.message import MessageRepository
 from app.services.message import MessageService
+from app.services.usage import UsageService
 
 
 def make_conversation(conversation_id: int = 1) -> ConversationDTO:
@@ -50,12 +52,14 @@ async def test_create_message_saves_only_user_message_and_updates_conversation()
         content="Hello",
     )
     saved_message = make_message()
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     message_repository.save = AsyncMock(return_value=saved_message)
     conversation_repository = MagicMock()
     conversation_repository.get_by_id = AsyncMock(return_value=make_conversation())
     conversation_repository.update_updated_at = AsyncMock()
-    service = MessageService(message_repository, conversation_repository)
+    service = MessageService(
+        message_repository, conversation_repository, MagicMock(spec=UsageService)
+    )
 
     result = await service.create_message(user_message)
 
@@ -72,10 +76,12 @@ async def test_create_message_rejects_unknown_conversation():
         role=Role.USER,
         content="Hello",
     )
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     conversation_repository = MagicMock()
     conversation_repository.get_by_id = AsyncMock(return_value=None)
-    service = MessageService(message_repository, conversation_repository)
+    service = MessageService(
+        message_repository, conversation_repository, MagicMock(spec=UsageService)
+    )
 
     with pytest.raises(ConversationNotFoundError):
         await service.create_message(user_message)
@@ -90,12 +96,14 @@ async def test_create_message_wraps_repository_save_error():
         role=Role.USER,
         content="Hello",
     )
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     message_repository.save = AsyncMock(side_effect=Exception("database error"))
     conversation_repository = MagicMock()
     conversation_repository.get_by_id = AsyncMock(return_value=make_conversation())
     conversation_repository.update_updated_at = AsyncMock()
-    service = MessageService(message_repository, conversation_repository)
+    service = MessageService(
+        message_repository, conversation_repository, MagicMock(spec=UsageService)
+    )
 
     with pytest.raises(MessageSaveError):
         await service.create_message(user_message)
@@ -105,10 +113,12 @@ async def test_create_message_wraps_repository_save_error():
 
 @pytest.mark.asyncio
 async def test_generate_response_rejects_unknown_message():
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     message_repository.get_by_id = AsyncMock(return_value=None)
     conversation_repository = MagicMock()
-    service = MessageService(message_repository, conversation_repository)
+    service = MessageService(
+        message_repository, conversation_repository, MagicMock(spec=UsageService)
+    )
 
     with pytest.raises(MessageNotFoundError):
         await service.generate_response(404)
@@ -119,12 +129,14 @@ async def test_generate_response_rejects_unknown_message():
 
 @pytest.mark.asyncio
 async def test_generate_response_rejects_non_user_message():
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     message_repository.get_by_id = AsyncMock(
         return_value=make_message(role=Role.ASSISTANT)
     )
     conversation_repository = MagicMock()
-    service = MessageService(message_repository, conversation_repository)
+    service = MessageService(
+        message_repository, conversation_repository, MagicMock(spec=UsageService)
+    )
 
     with pytest.raises(InvalidMessageRoleError):
         await service.generate_response(1)
@@ -146,7 +158,7 @@ async def test_generate_response_uses_saved_history_without_resaving_user_messag
         role=Role.ASSISTANT,
         content="How can I help?",
     )
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     message_repository.get_by_id = AsyncMock(return_value=user_message)
     message_repository.get_by_conversation_id = AsyncMock(
         return_value=[user_message, previous_assistant]
@@ -158,7 +170,9 @@ async def test_generate_response_uses_saved_history_without_resaving_user_messag
 
     with patch("app.services.message.generate_response") as generate_response:
         generate_response.return_value = assistant_response.content
-        service = MessageService(message_repository, conversation_repository)
+        service = MessageService(
+            message_repository, conversation_repository, MagicMock(spec=UsageService)
+        )
 
         result = await service.generate_response(user_message.id)
 
@@ -167,8 +181,10 @@ async def test_generate_response_uses_saved_history_without_resaving_user_messag
         [
             {"role": Role.USER, "content": "Hello"},
             {"role": Role.ASSISTANT, "content": "Earlier reply"},
-        ]
+        ],
+        allow_search=service.usage.allow_web_search,
     )
+    message_repository.release_connection.assert_awaited_once()
     message_repository.save.assert_awaited_once()
     saved_assistant_message = message_repository.save.await_args.args[0]
     assert saved_assistant_message.role == Role.ASSISTANT
@@ -179,7 +195,7 @@ async def test_generate_response_uses_saved_history_without_resaving_user_messag
 @pytest.mark.asyncio
 async def test_generate_response_raises_llm_error_without_saving_assistant():
     user_message = make_message()
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     message_repository.get_by_id = AsyncMock(return_value=user_message)
     message_repository.get_by_conversation_id = AsyncMock(return_value=[user_message])
     message_repository.save = AsyncMock()
@@ -189,7 +205,9 @@ async def test_generate_response_raises_llm_error_without_saving_assistant():
 
     with patch("app.services.message.generate_response") as generate_response:
         generate_response.side_effect = LLMNotAvailableError()
-        service = MessageService(message_repository, conversation_repository)
+        service = MessageService(
+            message_repository, conversation_repository, MagicMock(spec=UsageService)
+        )
 
         with pytest.raises(LLMNotAvailableError):
             await service.generate_response(user_message.id)
@@ -206,7 +224,7 @@ async def test_generate_response_stream_emits_deltas_then_saved_response():
         role=Role.ASSISTANT,
         content="Hello world",
     )
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     message_repository.get_by_id = AsyncMock(return_value=user_message)
     message_repository.get_by_conversation_id = AsyncMock(return_value=[user_message])
     message_repository.save = AsyncMock(return_value=assistant_response)
@@ -214,12 +232,14 @@ async def test_generate_response_stream_emits_deltas_then_saved_response():
     conversation_repository.get_by_id = AsyncMock(return_value=make_conversation())
     conversation_repository.update_updated_at = AsyncMock()
 
-    async def mock_stream_response(messages):
+    async def mock_stream_response(messages, allow_search):
         for text in ("Hello", " ", "world"):
             yield text
 
     with patch("app.services.message.stream_response", mock_stream_response):
-        service = MessageService(message_repository, conversation_repository)
+        service = MessageService(
+            message_repository, conversation_repository, MagicMock(spec=UsageService)
+        )
         stream = await service.generate_response_stream(user_message.id)
         chunks = [chunk async for chunk in stream]
 
@@ -233,10 +253,12 @@ async def test_generate_response_stream_emits_deltas_then_saved_response():
 
 @pytest.mark.asyncio
 async def test_get_messages_rejects_unknown_conversation():
-    message_repository = MagicMock()
+    message_repository = MagicMock(spec=MessageRepository)
     conversation_repository = MagicMock()
     conversation_repository.get_by_id = AsyncMock(return_value=None)
-    service = MessageService(message_repository, conversation_repository)
+    service = MessageService(
+        message_repository, conversation_repository, MagicMock(spec=UsageService)
+    )
 
     with pytest.raises(ConversationNotFoundError):
         await service.get_messages(404)

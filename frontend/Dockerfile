@@ -38,6 +38,9 @@ FROM nginxinc/nginx-unprivileged:stable-alpine AS production
 # Destino del proxy /api. La imagen de nginx sustituye las variables de
 # entorno en /etc/nginx/templates/*.template al arrancar.
 ENV API_UPSTREAM=http://backend:8000
+# Red del proxy/ingress de confianza que va delante de nginx. Por defecto,
+# ninguno: se usa la IP de la conexión para los límites.
+ENV TRUSTED_PROXY_CIDR=127.0.0.1/32
 
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html

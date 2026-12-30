@@ -19,7 +19,8 @@ La configuración de nginx está en `frontend/nginx/default.conf.template`. Al a
   - `Content-Security-Policy`: todo desde el propio origen, sin scripts ni estilos inline. `style-src-attr 'unsafe-inline'` permite la alineación de columnas de las tablas GFM. `frame-ancestors 'none'` impide incrustar la app.
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy` restrictiva.
   - `server_tokens off`.
-  - **HSTS** no se pone aquí: lo debe poner el ingress de Azure, que es quien termina TLS (milestone 13).
+  - `Strict-Transport-Security` (un año). Los navegadores la ignoran si la página no llega por HTTPS, así que no afecta a las pruebas en local.
+- **Límites**: peticiones por IP y tamaño máximo del cuerpo, ver [límites de uso](usage-limits.md). Detrás de un ingress hay que definir `TRUSTED_PROXY_CIDR`.
 
 ## Probar en local
 
@@ -30,7 +31,7 @@ Copy-Item backend/.env.production.example backend/.env.production.local
 docker compose --env-file backend/.env --env-file backend/.env.production.local -f compose.yaml -f compose.production.yaml up --build
 ```
 
-Abrir <http://localhost:8080>. La OAuth App de GitHub debe tener registrada esa callback URL (una OAuth App solo admite una; lo práctico es tener otra app para esta prueba y poner sus credenciales en el `.local`).
+Abrir <http://localhost:8080>. En este modo solo se publica nginx: ni el backend (`:8000`) ni PostgreSQL (`:5432`) son accesibles desde el host, y Swagger está desactivado. La OAuth App de GitHub debe tener registrada esa callback URL (una OAuth App solo admite una; lo práctico es tener otra app para esta prueba y poner sus credenciales en el `.local`).
 
 > **No usar `$env:...` en la terminal para estas variables.** Docker Compose da prioridad a las variables de la terminal sobre los `--env-file`, y siguen activas mientras la terminal esté abierta: un `docker compose up` de desarrollo posterior arrancaría el backend con las URLs del 8080 (el login de GitHub no vuelve y las peticiones dan 403 por CSRF). Si ya están puestas: `Remove-Item Env:FRONTEND_URL, Env:CORS_ORIGINS, Env:GITHUB_CALLBACK_URL, Env:FORWARDED_ALLOW_IPS`. Los navegadores aceptan cookies `Secure` en `http://localhost`, así que el login funciona sin HTTPS.
 

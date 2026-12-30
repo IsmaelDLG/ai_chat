@@ -68,7 +68,12 @@ Sending a message is two calls: `POST /api/conversations/{id}/messages` persists
 GitHub OAuth with a DB-backed session in an HttpOnly cookie (`api/routes/auth.py`, `services/auth.py`, `api/auth_deps.py`).
 
 - Conversation/message routers use `dependencies=[Depends(require_authorized_user)]`, which checks the session, validates the `Origin`/`Referer` against `CORS_ORIGINS` + the OAuth callback origin for unsafe methods (CSRF), and allowlists a single numeric `GITHUB_AUTHORIZED_USER_ID`.
-- Public routes: `/health`, `/docs`, `/openapi.json`, OAuth login/callback. `/docs` is a custom Swagger page in `main.py` that injects a "Sign in with GitHub" button (`/api/auth/github/login?return_to=swagger`).
+- The OAuth callback only creates a session for that ID; other accounts are redirected to `FRONTEND_URL/?auth_error=unauthorized`.
+- Public routes: `/health`, OAuth login/callback, and (only with `ENVIRONMENT=development`) `/docs` and `/openapi.json`. `/docs` is a custom Swagger page in `main.py` that injects a "Sign in with GitHub" button (`/api/auth/github/login?return_to=swagger`).
+
+### Usage limits
+
+See `docs/usage-limits.md`. Every endpoint that calls the LLM must declare `dependencies=[Depends(limit_llm_usage(UsageKind...))]` (`api/deps.py`): it enforces DB-backed quotas (`usage_events`, `services/usage.py`) and a per-process concurrency cap, raising `UsageLimitExceededError` → 429 with `Retry-After`. Services call `release_connection()` before awaiting the LLM so slow responses don't hold DB connections. Per-IP limits live in nginx, so the backend must not be publicly reachable.
 
 ### Logging
 

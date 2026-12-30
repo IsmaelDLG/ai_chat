@@ -2,6 +2,12 @@ import { LoaderCircle, LogIn, LogOut, MessageSquare, RotateCcw } from "lucide-re
 import { githubLoginUrl } from "../../api/auth";
 import useAuthStore from "../../state/authStore";
 
+// El backend vuelve con ?auth_error=unauthorized si la cuenta de GitHub no está
+// permitida (en ese caso no crea sesión).
+const loginDenied =
+  new URLSearchParams(window.location.search).get("auth_error") ===
+  "unauthorized";
+
 // Pantalla que se muestra mientras no hay una sesión autorizada.
 function AuthScreen() {
   const status = useAuthStore((state) => state.status);
@@ -22,7 +28,11 @@ function AuthScreen() {
 
       {status === "anonymous" && (
         <>
-          <p className="text-muted">Inicia sesión para continuar.</p>
+          <p className="text-muted">
+            {loginDenied
+              ? "Esa cuenta de GitHub no tiene acceso a esta aplicación."
+              : "Inicia sesión para continuar."}
+          </p>
           {/* Navegación completa: el backend redirige a GitHub y vuelve aquí */}
           <a href={githubLoginUrl} className="btn-primary">
             <LogIn className="size-5" /> Entrar con GitHub

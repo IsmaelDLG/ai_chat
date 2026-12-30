@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { Send, Loader } from "lucide-react";
+import { MAX_MESSAGE_LENGTH } from "../../config";
+import useToastStore from "../../state/toastStore";
+
 interface MessageInputProps {
   handleSend: (message: string) => void;
   isLoading: boolean;
@@ -27,6 +30,15 @@ const MessageInput: React.FC<MessageInputProps> = ({
   const send = () => {
     const trimmed = input.trim();
     if (!trimmed) return;
+    // Se avisa sin vaciar el campo, para que no se pierda el texto
+    if (trimmed.length > MAX_MESSAGE_LENGTH) {
+      useToastStore
+        .getState()
+        .push(
+          `El mensaje es demasiado largo (máximo ${MAX_MESSAGE_LENGTH.toLocaleString("es")} caracteres).`,
+        );
+      return;
+    }
 
     handleSend(trimmed);
     setInput("");
