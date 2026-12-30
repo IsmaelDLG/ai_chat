@@ -223,6 +223,53 @@ async def test_stream_response_executes_fragmented_tool_call_then_streams_answer
 
 
 @pytest.mark.asyncio
+async def test_stream_response_separates_text_before_and_after_tool_call():
+    def chunk(content=None, tool_calls=None):
+        delta = SimpleNamespace(content=content, tool_calls=tool_calls)
+        return SimpleNamespace(choices=[SimpleNamespace(delta=delta)])
+
+    async def search_stream(content):
+        yield chunk(content=content)
+        function = SimpleNamespace(name="web_search", arguments='{"query":"cats"}')
+        yield chunk(
+            tool_calls=[
+                SimpleNamespace(
+                    index=0, id="call-1", type="function", function=function
+                )
+            ]
+        )
+
+    async def answer_stream():
+        yield chunk(content="Found ")
+        yield chunk(content="some cats")
+
+    messages = [{"role": "user", "content": "Find cats"}]
+    with (
+        patch.object(chat.settings, "llm_max_tool_calls", 2),
+        patch.object(
+            chat.client.chat.completions,
+            "create",
+            # La segunda búsqueda no lleva texto: no debe añadir otro separador
+            new=AsyncMock(
+                side_effect=[
+                    search_stream("Let me search."),
+                    search_stream(None),
+                    answer_stream(),
+                ]
+            ),
+        ),
+        patch(
+            "app.integrations.llm.chat.execute_tool", new=AsyncMock(return_value="[]")
+        ),
+    ):
+        result = [delta async for delta in chat.stream_response(messages)]
+
+    assert "".join(result) == "Let me search.\n\nFound some cats"
+    # El separador es solo para mostrar: no se envía al modelo
+    assert messages[1]["content"] == "Let me search."
+
+
+@pytest.mark.asyncio
 async def test_stream_response_wraps_tool_round_limit_error():
     async def tool_call_stream(call_id):
         yield SimpleNamespace(

@@ -97,6 +97,8 @@ async def stream_response(
     messages: list[dict[str, Any]],
     allow_search: SearchGuard | None = None,
 ) -> AsyncGenerator[str, None]:
+    # El texto previo a una búsqueda y la respuesta final van en párrafos distintos
+    needs_separator = False
     try:
         for tool_round in range(settings.llm_max_tool_calls + 1):
             response = await client.chat.completions.create(
@@ -119,6 +121,9 @@ async def stream_response(
                 delta = chunk.choices[0].delta
                 if delta.content:
                     assistant_content.append(delta.content)
+                    if needs_separator:
+                        yield "\n\n"
+                        needs_separator = False
                     yield delta.content
 
                 for tool_call_delta in getattr(delta, "tool_calls", None) or []:
@@ -156,6 +161,9 @@ async def stream_response(
                 for tool_call in assistant_tool_calls
             ):
                 raise ValueError("Incomplete tool call in streamed response")
+
+            if "".join(assistant_content).strip():
+                needs_separator = True
 
             messages.append(
                 {
