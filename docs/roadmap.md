@@ -13,7 +13,7 @@ La arquitectura actual del proyecto se compone de:
 - Base de datos PostgreSQL
 - Integración con Ollama o un LLM compatible
 - Contenedores con Docker Compose
-- Evolución futura hacia CI/CD y Azure
+- CI/CD con GitHub Actions y despliegue automático en Azure Container Apps
 
 ---
 
@@ -206,7 +206,7 @@ Alinear el frontend con los cambios de securización del backend y otras correcc
 
 ---
 
-## Milestone 13 — Azure
+## Milestone 13 — Azure (completado el 30/12/2026)
 
 ### Objetivo
 
@@ -221,29 +221,28 @@ Desplegar la aplicación de forma accesible desde Internet y preparar la infraes
 - [x] Configurar variables de producción: URLs HTTPS y `AUTH_COOKIE_SECURE=true`.
 - [x] Configurar y verificar las IPs de proxy de confianza (`FORWARDED_ALLOW_IPS`) para el servicio Azure elegido.
 - [x] Definir `TRUSTED_PROXY_CIDR` en nginx con la red del ingress, y no exponer el backend a internet.
-- [ ] Elegir un LLM accesible desde Azure (el Ollama de la red local no lo es; no publicarlo sin autenticación) y ponerle un tope de gasto.
+- [x] Elegir un LLM accesible desde Azure: OpenRouter, por ahora con modelos gratuitos (`openrouter/free`). El tope de gasto se fija en la propia clave.
 - [x] Desplegar backend en Azure
 - [x] Configurar variables y secretos
 - [x] Configurar base de datos gestionada
 - [x] Implementar TLS con validación de certificado para PostgreSQL (`DB_SSL_VERIFY=true`).
 - [x] Activar y verificar TLS con validación de certificado para la conexión a PostgreSQL gestionado.
 - [x] Desactivar el SQL echo en producción para evitar registrar consultas o datos sensibles.
-- [x] Configurar Azure Monitor/Application Insights: recolección de logs, retención,
-  RBAC y alertas operativas
+- [x] Configurar Azure Monitor: logs en Log Analytics con 30 días de retención, alertas por
+  correo y presupuesto mensual (sin Application Insights, no hace falta por ahora)
 - [x] Comprobar disponibilidad de la aplicación desplegada
-- [x] Conectar CI/CD con Azure
+- [x] Conectar CI/CD con Azure: cada merge en `master` se despliega solo, sin contraseñas (OIDC)
 
-### Opciones técnicas
+### Resultado
 
-Dependiendo del enfoque final, se podría usar:
+La aplicación está publicada en Azure Container Apps con PostgreSQL gestionado. Decisiones, costes y comandos en [infraestructura en Azure](azure-infrastructure.md).
 
-- Azure App Service
-- Azure Container Apps
-- Azure Container Instances o AKS para una infraestructura más compleja
+### Pendiente para más adelante
 
-### Objetivo final
-
-Tener una versión operativa del proyecto publicada en la nube, accesible para pruebas y validación real.
+- [ ] Antes de que termine la prueba gratuita de Azure: pasar a pago por uso o exportar las conversaciones.
+- [ ] Confirmar en producción la búsqueda web y las respuestas largas (el ingress corta a los 240 segundos).
+- [ ] Usar en la aplicación un usuario de PostgreSQL con menos permisos que el administrador.
+- [ ] Pasar a un modelo de pago si los gratuitos fallan o se quedan cortos.
 
 ---
 
