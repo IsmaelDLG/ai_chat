@@ -1,7 +1,9 @@
 # HTTPS and Azure deployment context
 
 This guide records the current HTTPS-related implementation, the deployment settings it
-expects, and the work still required before exposing the project on Azure. It is an
+expects, and the work still required before exposing the project on Azure. The chosen
+design is in [azure-infrastructure.md](azure-infrastructure.md), which takes precedence
+over the options discussed here. It is an
 assessment and checklist, not evidence that the application is already production-ready.
 
 ## Recommended deployment shape

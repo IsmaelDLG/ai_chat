@@ -20,6 +20,7 @@ La configuración de nginx está en `frontend/nginx/default.conf.template`. Al a
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy` restrictiva.
   - `server_tokens off`.
   - `Strict-Transport-Security` (un año). Los navegadores la ignoran si la página no llega por HTTPS, así que no afecta a las pruebas en local.
+- **Logs**: el access log omite la query string y el `Referer`, porque el callback de GitHub lleva ahí códigos temporales.
 - **Límites**: peticiones por IP y tamaño máximo del cuerpo, ver [límites de uso](usage-limits.md). Detrás de un ingress hay que definir `TRUSTED_PROXY_CIDR`.
 
 ## Probar en local
